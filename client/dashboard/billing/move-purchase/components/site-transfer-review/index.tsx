@@ -33,6 +33,11 @@ import {
 	isBundledItem,
 	isItemSelected,
 } from '../../utils/selection';
+import {
+	getSiteTransferHelpText,
+	SiteTransferHelpButton,
+	shouldOfferSiteTransferHelp,
+} from '../site-transfer-help-button';
 import type {
 	Purchase,
 	Site,
@@ -365,8 +370,22 @@ export function SiteTransferReview( {
 						productTitle,
 						targetSite.name
 					) }
+					actions={
+						shouldOfferSiteTransferHelp( preview.blockers ) && (
+							<SiteTransferHelpButton
+								purchase={ purchase }
+								targetSite={ targetSite }
+								blockers={ preview.blockers }
+							/>
+						)
+					}
 				>
-					<IssueList issues={ preview.blockers } />
+					<VStack spacing={ 2 }>
+						<IssueList issues={ preview.blockers } />
+						{ shouldOfferSiteTransferHelp( preview.blockers ) && (
+							<Text as="p">{ getSiteTransferHelpText() }</Text>
+						) }
+					</VStack>
 				</Notice>
 			) }
 			{ preview.blockers.length === 0 && warnings.length > 0 && (
