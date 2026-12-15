@@ -26,6 +26,7 @@ import { RenewalSuccessFlashMessage } from '../checkout-success-flash/renewal-su
 import CommandPalette from '../command-palette';
 import { useAppContext } from '../context';
 import DefaultHelpCenter from '../help-center/help-center';
+import { ImmediateLoginMessage } from '../immediate-login/immediate-login-message';
 import { getStalledNavigationProperties } from '../logger/stalled-navigation';
 import MutationErrorTracker from '../mutation-error-tracker';
 import { NavigationBlockerRegistry } from '../navigation-blocker';
@@ -233,6 +234,7 @@ function Root() {
 			<Snackbars />
 			<CheckoutSuccessFlashMessage />
 			<RenewalSuccessFlashMessage />
+			<ImmediateLoginMessage />
 			{ isResurrectedWelcomeModalEnabled && (
 				<ResurrectedWelcomeModalGate onEligibilityResolved={ handleResurrectedModalEligibility } />
 			) }
