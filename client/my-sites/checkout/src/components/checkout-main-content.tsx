@@ -83,6 +83,7 @@ import { CheckoutOrderBanner } from 'calypso/my-sites/checkout/src/components/ch
 import {
 	useCheckoutCartKey,
 	useCheckoutLeave,
+	useCheckoutNotices,
 	useCheckoutReturnUrls,
 	useCheckoutSignupFlow,
 	useCheckoutSiteId,
@@ -94,8 +95,6 @@ import {
 import { prepareDomainContactValidationRequest } from 'calypso/my-sites/checkout/src/types/wpcom-store-state';
 import SitePreview from 'calypso/my-sites/customer-home/cards/features/site-preview';
 import useOneDollarOfferTrack from 'calypso/my-sites/plans/hooks/use-onedollar-offer-track';
-import { useDispatch as useReduxDispatch } from 'calypso/state';
-import { errorNotice, removeNotice } from 'calypso/state/notices/actions';
 import { useUpdateCachedContactDetails } from '../hooks/use-cached-contact-details';
 import { useCheckoutHelpCenter } from '../hooks/use-checkout-help-center';
 import { siteHasPaidPlan, useCheckoutSite } from '../hooks/use-checkout-site';
@@ -608,7 +607,7 @@ export default function CheckoutMainContent( {
 		showSitePreview && selectedSiteId && wpcomDomain && ! isSignupCheckout && ! isDIFMInCart;
 
 	const couponFieldStateProps = useCouponFieldState( applyCoupon );
-	const reduxDispatch = useReduxDispatch();
+	const { showNotice, removeNotice } = useCheckoutNotices();
 
 	const presalesChatKey = getPresalesChatKey( responseCart );
 	const isPresalesChatEnabled =
@@ -767,9 +766,13 @@ export default function CheckoutMainContent( {
 
 	const isStepContainerV2 = useInitialIsInStepContainerV2FlowContext();
 	const isLargeViewport = useViewportMatch( 'large', '>=' );
-	// Variant 1 on a phone: "Checkout" above the folded summary.
+	// Variant 1 on a phone: "Checkout" above the folded summary. Onboarding's
+	// layout keeps its own heading.
 	const isPhoneTitleInSummary =
-		redesignIdeas.hasRedesignCopy && ! redesignIdeas.hasStepScreens && ! isLargeViewport;
+		! isStepContainerV2 &&
+		redesignIdeas.hasRedesignCopy &&
+		! redesignIdeas.hasStepScreens &&
+		! isLargeViewport;
 	// Variant 2 names its second step as the form in it is named.
 	const contactStepLabel = String(
 		contactDetailsType === 'domain'
@@ -1085,7 +1088,9 @@ export default function CheckoutMainContent( {
 				<DIFMOfferRequestNotice responseCart={ responseCart } />
 				{ isStepContainerV2 ? (
 					<Step.Heading
-						text={ translate( 'Checkout' ) }
+						text={
+							redesignIdeas.hasStepScreens ? translate( 'Your cart' ) : translate( 'Checkout' )
+						}
 						subText={ giftSubtitle }
 						align="left"
 						size={ ! isLargeViewport ? 'small' : undefined }
@@ -1238,7 +1243,7 @@ export default function CheckoutMainContent( {
 												await setVatDetails( vatDetailsInForm );
 											}
 										} catch ( error ) {
-											reduxDispatch( removeNotice( 'vat_info_notice' ) );
+											removeNotice( 'vat_info_notice' );
 											if ( shouldDisplayValidationErrors ) {
 												const vatError = error as { error?: string; message: string };
 												// `invalid_vat` means the VAT ID could not be validated right now
@@ -1250,11 +1255,15 @@ export default function CheckoutMainContent( {
 																{ textOnly: true }
 															) }`
 														: vatError.message;
-												reduxDispatch( errorNotice( vatErrorMessage, { id: 'vat_info_notice' } ) );
+												showNotice( {
+													id: 'vat_info_notice',
+													status: 'error',
+													content: vatErrorMessage,
+												} );
 											}
 											return false;
 										}
-										reduxDispatch( removeNotice( 'vat_info_notice' ) );
+										removeNotice( 'vat_info_notice' );
 
 										// When the contact details change, update the cart's tax location to match.
 										try {
@@ -1518,7 +1527,16 @@ export default function CheckoutMainContent( {
 
 	return (
 		<SubmitButtonSlotContext.Provider value={ submitButtonSlotValue }>
-			<StepContainerV2CheckoutFixer isLargeViewport={ isLargeViewport }>
+			<StepContainerV2CheckoutFixer
+				className={ clsx(
+					getCheckoutRedesignClassName( checkoutRedesignVariant ) && [
+						'checkout-wrapper',
+						'is-step-container-v2',
+						getCheckoutRedesignClassName( checkoutRedesignVariant ),
+					]
+				) }
+				isLargeViewport={ isLargeViewport }
+			>
 				<Step.TwoColumnLayout
 					firstColumnWidth={ 8 }
 					secondColumnWidth={ 4 }
@@ -1567,10 +1585,11 @@ export default function CheckoutMainContent( {
 							return <div className="checkout-top-bar-wrapper">{ topBar }</div>;
 						}
 
+						// Variant 2's summary carries the step's button, so it follows the step.
 						return (
 							<>
 								{ topBar }
-								{ checkoutSummary }
+								{ ! redesignIdeas.hasStepScreens && checkoutSummary }
 							</>
 						);
 					} }
@@ -1585,7 +1604,12 @@ export default function CheckoutMainContent( {
 							);
 						}
 
-						return checkoutMainContent;
+						return (
+							<>
+								{ checkoutMainContent }
+								{ redesignIdeas.hasStepScreens && checkoutSummary }
+							</>
+						);
 					} }
 				</Step.TwoColumnLayout>
 				<LeaveCheckoutModal { ...leaveModalProps } />

@@ -1,3 +1,4 @@
+/// <reference types="vitest/jsdom" />
 import { recordTracksEvent } from '@automattic/calypso-analytics';
 import { act, renderHook } from '@testing-library/react';
 import { vi } from 'vitest';
@@ -232,33 +233,37 @@ it.each( [ 'business', 'commerce' ] as const )(
 	}
 );
 describe( 'return address', () => {
-	const POST_RETURN = 'https://wordpress.com/post/example.wordpress.com/42';
-	const HOME_RETURN = 'https://wordpress.com/home/example.wordpress.com';
-	const returnsOf = ( value: ReturnType< typeof useCredits > ) => {
-		const { searchParams } = new URL( props( value ).action?.href ?? '' );
+	const EDITOR = 'https://example.wordpress.com/wp-admin/post.php?post=42&action=edit';
+	const returnsOf = ( href?: string ) => {
+		const { searchParams } = new URL( href ?? '' );
 		return {
 			redirectTo: searchParams.get( 'redirect_to' ),
 			cancelTo: searchParams.get( 'cancel_to' ),
+			checkoutBackUrl: searchParams.get( 'checkoutBackUrl' ),
 		};
 	};
 
-	beforeEach( () => {
-		window.history.replaceState( {}, '', '/wp-admin/post.php?post=42&action=edit' );
-	} );
 	afterEach( () => {
-		delete window._currentSiteType;
+		jsdom.reconfigure( { url: 'http://localhost/' } );
 	} );
 
 	it.each( [
-		[ 'the open post on a Simple site', 'simple', POST_RETURN ],
-		[ 'home on an Atomic site', 'atomic', HOME_RETURN ],
-	] as const )( 'returns Add credits to %s', async ( _where, siteType, returnUrl ) => {
-		window._currentSiteType = siteType;
-		fetchMock.mockResolvedValueOnce( response( creditSnapshot( { plan_tier: 'business' } ) ) );
-		const { result } = renderCredits();
-		await flush();
-		expect( returnsOf( result.current ) ).toEqual( { redirectTo: returnUrl, cancelTo: returnUrl } );
-	} );
+		[ 'Add credits', 'business', 'action' ],
+		[ 'the plan buyer’s Add credits', 'premium', 'secondaryAction' ],
+	] as const )(
+		'returns %s to the editor on the site’s domain',
+		async ( _link, plan_tier, action ) => {
+			jsdom.reconfigure( { url: EDITOR } );
+			fetchMock.mockResolvedValueOnce( response( creditSnapshot( { plan_tier } ) ) );
+			const { result } = renderCredits();
+			await flush();
+			expect( returnsOf( props( result.current )[ action ]?.href ) ).toEqual( {
+				redirectTo: EDITOR,
+				cancelTo: 'https://wordpress.com/post/example.wordpress.com/42',
+				checkoutBackUrl: EDITOR,
+			} );
+		}
+	);
 } );
 describe( 'session', () => {
 	const LINKS = [
@@ -2285,6 +2290,26 @@ describe( 'credits Tracks events', () => {
 		}
 	);
 
+	it( 'records no role on a staging site, where nobody can buy', async () => {
+		fetchMock.mockResolvedValueOnce( {
+			ok: true,
+			json: async () => ( {
+				ai_credits: low( 'business' ),
+				can_buy_credits: false,
+				can_upgrade: false,
+				is_staging: true,
+			} ),
+		} );
+		renderCredits( freshScope() );
+		await flush();
+		expect( creditsEvents() ).toEqual( [
+			[
+				'calypso_agents_manager_credits_notice_shown',
+				expect.objectContaining( { user_role: 'none', cta_type: 'none', ref: 'none' } ),
+			],
+		] );
+	} );
+
 	it.each( [ 'business', 'commerce' ] as const )(
 		'records the Add credits call to action on %s',
 		async ( plan_tier ) => {
@@ -3188,6 +3213,29 @@ describe( 'refusal code', () => {
 			expect( result.current.refusalNotice?.action ).toBeUndefined();
 			expect( result.current.notice?.message ).toBe(
 				'You’ve used all your site credits. Ask a site admin to add more.'
+			);
+		} );
+
+		it( 'says on the card and the composer’s notice that a staging site shares its production site’s credits', async () => {
+			fetchMock.mockResolvedValueOnce( {
+				ok: true,
+				json: async () => ( {
+					ai_credits: low( 'business' ),
+					can_buy_credits: false,
+					can_upgrade: false,
+					is_staging: true,
+				} ),
+			} );
+			const { result } = renderCredits();
+			await flush();
+			await refuse( { ...exhausted( true ), plan_tier: 'business' } );
+
+			expect( result.current.refusalNotice?.message ).toBe(
+				'Credits are shared with your production site.'
+			);
+			expect( result.current.refusalNotice?.action ).toBeUndefined();
+			expect( result.current.notice?.message ).toBe(
+				'You’ve used all your site credits. Credits are shared with your production site.'
 			);
 		} );
 

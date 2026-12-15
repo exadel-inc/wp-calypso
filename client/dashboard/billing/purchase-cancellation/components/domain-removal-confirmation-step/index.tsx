@@ -1,15 +1,14 @@
-import { Button, __experimentalVStack as VStack } from '@wordpress/components';
+import { Button } from '@wordpress/components';
 import { DataForm } from '@wordpress/dataviews';
 import { createInterpolateElement } from '@wordpress/element';
 import { __, _x, sprintf } from '@wordpress/i18n';
+import { Stack } from '@wordpress/ui';
 import { useState } from 'react';
 import { ButtonStack } from '../../../../components/button-stack';
 import { SectionHeader } from '../../../../components/section-header';
 import { Text } from '../../../../components/text';
 import type { Purchase } from '@automattic/api-core';
 import type { Field } from '@wordpress/dataviews';
-
-import '../../style.scss';
 
 interface DomainRemovalConfirmationStepProps {
 	purchase: Purchase;
@@ -54,7 +53,7 @@ export default function DomainRemovalConfirmationStep( {
 	const isDomainConfirmed = formData.domain === domainName;
 
 	return (
-		<VStack spacing={ 4 }>
+		<Stack direction="column" gap="lg">
 			<SectionHeader title={ __( 'Confirm your decision' ) } level={ 3 } />
 
 			<Text>
@@ -96,6 +95,6 @@ export default function DomainRemovalConfirmationStep( {
 					{ __( 'Delete this domain' ) }
 				</Button>
 			</ButtonStack>
-		</VStack>
+		</Stack>
 	);
 }

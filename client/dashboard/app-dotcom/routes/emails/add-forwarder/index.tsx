@@ -7,22 +7,16 @@ import {
 } from '@automattic/api-queries';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import {
-	__experimentalVStack as VStack,
-	Button,
-	CheckboxControl,
-	FormTokenField,
-	Spinner,
-} from '@wordpress/components';
+import { Button, CheckboxControl, FormTokenField, Spinner } from '@wordpress/components';
 import { DataForm, useFormValidity } from '@wordpress/dataviews';
 import { createInterpolateElement } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
+import { Stack } from '@wordpress/ui';
 import emailValidator from 'email-validator';
 import { useEffect, useMemo, useState } from 'react';
 import { useAnalytics } from '../../../../app/analytics';
 import Breadcrumbs from '../../../../app/breadcrumbs';
 import { useAppContext } from '../../../../app/context';
-import { emailsRoute } from '../../../../app/router/emails';
 import { withSnackbar } from '../../../../app/snackbars/with-snackbar';
 import { ButtonStack } from '../../../../components/button-stack';
 import { Card, CardBody } from '../../../../components/card';
@@ -31,16 +25,15 @@ import { PageHeader } from '../../../../components/page-header';
 import PageLayout from '../../../../components/page-layout';
 import { Text } from '../../../../components/text';
 import AddNewDomain from '../../../../emails/components/add-new-domain';
-import { DnsRequirementsNotice } from '../../../../emails/email-forwarding/components/dns-requirements-notice';
+import { DnsRequirementsNotice } from '../../../../emails/forwarding/components/dns-requirements-notice';
 import {
 	DEFAULT_MAX_DOMAIN_FORWARDS,
 	useDomainMaxForwards,
-} from '../../../../emails/email-forwarding/hooks/use-domain-max-forwards';
-import { useForwardingAddresses } from '../../../../emails/email-forwarding/hooks/use-forwarding-addresses';
+} from '../../../../emails/forwarding/hooks/use-domain-max-forwards';
+import { useForwardingAddresses } from '../../../../emails/forwarding/hooks/use-forwarding-addresses';
 import { wpcomLink } from '../../../../utils/link';
+import { emailsRoute } from '../route';
 import type { Field } from '@wordpress/dataviews';
-
-import '../style.scss';
 
 const SUPPORT_CONTACT_URL = wpcomLink( '/support/contact' );
 
@@ -296,7 +289,7 @@ function AddEmailForwarder() {
 				<Card>
 					<CardBody>
 						<form onSubmit={ handleSubmit }>
-							<VStack spacing={ 6 }>
+							<Stack direction="column" gap="xl">
 								<DataForm
 									data={ formData }
 									fields={ fields }
@@ -384,7 +377,7 @@ function AddEmailForwarder() {
 									</Notice>
 								) }
 
-								{ duplicateForwardAddresses.length && (
+								{ !! duplicateForwardAddresses.length && (
 									<Notice variant="error">
 										{ createInterpolateElement(
 											sprintf(
@@ -406,7 +399,7 @@ function AddEmailForwarder() {
 
 								{ showMxWarning && (
 									<Notice variant="warning">
-										<VStack spacing={ 3 }>
+										<Stack direction="column" gap="md">
 											<span>
 												{ __(
 													'Enabling email forwarding will replace your current MX records. If you are using an email service like Google Workspace or Microsoft 365, this will disable that email service.'
@@ -420,7 +413,7 @@ function AddEmailForwarder() {
 													'I understand that adding email forwarding will replace my existing email configuration'
 												) }
 											/>
-										</VStack>
+										</Stack>
 									</Notice>
 								) }
 
@@ -442,7 +435,7 @@ function AddEmailForwarder() {
 										{ __( 'Save' ) }
 									</Button>
 								</ButtonStack>
-							</VStack>
+							</Stack>
 						</form>
 					</CardBody>
 				</Card>

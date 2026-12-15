@@ -1,8 +1,9 @@
 import { addLegacyContactMutation } from '@automattic/api-queries';
 import { useMutation } from '@tanstack/react-query';
-import { __experimentalVStack as VStack, Button, TextareaControl } from '@wordpress/components';
+import { Button, TextareaControl } from '@wordpress/components';
 import { DataForm, useFormValidity } from '@wordpress/dataviews';
 import { __, _n, sprintf } from '@wordpress/i18n';
+import { Stack } from '@wordpress/ui';
 import clsx from 'clsx';
 import { useState } from 'react';
 import { useAnalytics } from '../../../../app/analytics';
@@ -10,6 +11,8 @@ import { withSnackbar } from '../../../../app/snackbars/with-snackbar';
 import { ButtonStack } from '../../../../components/button-stack';
 import { SectionHeader } from '../../../../components/section-header';
 import type { Field } from '@wordpress/dataviews';
+
+import './style.scss';
 
 const LEGACY_CONTACT_NOTES_MAX_LENGTH = 500;
 const LEGACY_CONTACT_NOTES_WARNING_THRESHOLD = 50;
@@ -103,7 +106,7 @@ export default function LegacyContactForm() {
 
 	return (
 		<form className="legacy-contact-form" onSubmit={ handleSubmit }>
-			<VStack spacing={ 4 }>
+			<Stack direction="column" gap="lg">
 				<SectionHeader
 					title={ __( 'Add legacy contact' ) }
 					level={ 3 }
@@ -125,7 +128,7 @@ export default function LegacyContactForm() {
 						{ __( 'Add legacy contact' ) }
 					</Button>
 				</ButtonStack>
-			</VStack>
+			</Stack>
 		</form>
 	);
 }

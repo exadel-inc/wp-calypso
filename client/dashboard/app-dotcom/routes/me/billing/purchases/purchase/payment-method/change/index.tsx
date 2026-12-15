@@ -9,21 +9,17 @@ import { StripeHookProvider, useStripe } from '@automattic/calypso-stripe';
 import { isAllowedRedirectUrl } from '@automattic/calypso-url';
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { __experimentalVStack as VStack } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
+import { Stack } from '@wordpress/ui';
 import { useEffect, useCallback } from 'react';
 import Breadcrumbs from '../../../../../../../../app/breadcrumbs';
-import {
-	changePaymentMethodRoute,
-	purchaseSettingsRoute,
-	purchasesRoute,
-} from '../../../../../../../../app/router/me';
 import { PaymentMethodSelector } from '../../../../../../../../billing/payment-methods/components/payment-method-selector';
 import { useCreateAssignablePaymentMethods } from '../../../../../../../../billing/payment-methods/hooks/use-create-assignable-payment-methods';
 import { PageHeader } from '../../../../../../../../components/page-header';
 import PageLayout from '../../../../../../../../components/page-layout';
-
-import '../../../../../../../../billing/style.scss';
+import { purchasesRoute } from '../../../route';
+import { purchaseSettingsRoute } from '../../route';
+import { changePaymentMethodRoute } from './route';
 
 function ChangePaymentMethod() {
 	const { purchaseId } = changePaymentMethodRoute.useParams();
@@ -89,13 +85,13 @@ function ChangePaymentMethod() {
 				/>
 			}
 		>
-			<VStack spacing={ 6 }>
+			<Stack direction="column" gap="xl">
 				<PaymentMethodSelector
 					purchase={ purchase }
 					paymentMethods={ paymentMethods }
 					successCallback={ successCallback }
 				/>
-			</VStack>
+			</Stack>
 		</PageLayout>
 	);
 }

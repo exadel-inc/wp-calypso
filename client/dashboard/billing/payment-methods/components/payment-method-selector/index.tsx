@@ -14,26 +14,29 @@ import {
 	CheckoutFormSubmit,
 } from '@automattic/composite-checkout';
 import { useQuery, useMutation } from '@tanstack/react-query';
-import { __experimentalVStack as VStack, __experimentalText as Text } from '@wordpress/components';
+import { __experimentalText as Text } from '@wordpress/components';
 import { useDispatch } from '@wordpress/data';
 import { __, sprintf } from '@wordpress/i18n';
 import { store as noticesStore } from '@wordpress/notices';
+import { Stack } from '@wordpress/ui';
 import clsx from 'clsx';
 import { useCallback } from 'react';
-import {
-	assignExistingCardProcessor,
-	assignPayPalProcessor,
-	assignExistingPayPalPPCPProcessor,
-	assignNewCardProcessor,
-} from '../..';
 import { useAnalytics } from '../../../../app/analytics';
 import { Card, CardBody } from '../../../../components/card';
 import { Notice } from '../../../../components/notice';
 import { creditCardHasAlreadyExpired, isAkismetProduct } from '../../../../utils/purchase';
+import { assignNewCardProcessor } from '../../utils/assign-new-card-processor';
+import {
+	assignExistingCardProcessor,
+	assignPayPalProcessor,
+	assignExistingPayPalPPCPProcessor,
+} from '../../utils/assignment-processor-functions';
 import getPaymentMethodIdFromPayment from '../../utils/get-payment-method-id-from-payment';
 import TosText from '../tos-text';
 import type { Purchase } from '@automattic/api-core';
 import type { PaymentMethod } from '@automattic/composite-checkout';
+
+import './style.scss';
 
 /**
  * Adding a payment method and reassigning one to an existing subscription are
@@ -169,7 +172,7 @@ export function PaymentMethodSelector( {
 		>
 			<Card className={ clsx( 'payment-method-selector__content' ) }>
 				<CardBody>
-					<VStack spacing={ 4 }>
+					<Stack direction="column" gap="lg">
 						{ currentPaymentMethodNotAvailable && purchase && (
 							<CurrentPaymentMethodNotAvailableNotice purchase={ purchase } />
 						) }
@@ -186,7 +189,7 @@ export function PaymentMethodSelector( {
 						</Text>
 
 						<CheckoutFormSubmit />
-					</VStack>
+					</Stack>
 				</CardBody>
 			</Card>
 		</CheckoutProvider>

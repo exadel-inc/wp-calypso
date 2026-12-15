@@ -1,6 +1,7 @@
-import { Button, __experimentalVStack as VStack } from '@wordpress/components';
+import { Button } from '@wordpress/components';
 import { createInterpolateElement } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
+import { Stack } from '@wordpress/ui';
 import { useLocale } from '../../../../app/locale';
 import { ButtonStack } from '../../../../components/button-stack';
 import { SectionHeader } from '../../../../components/section-header';
@@ -11,16 +12,6 @@ import {
 	type CancelFlowType,
 	type CancelIntent,
 } from '../../../../utils/purchase';
-import { useCancelOptionsExperiment } from '../../hooks/use-cancel-options-experiment';
-import { getSolutionsForReason } from '../../utils/get-solutions-for-reason';
-import KeepSubscriptionButton from '../keep-subscription-button';
-import { AtomicRevertStep } from './step-components/atomic-revert-step';
-import EducationContentStep from './step-components/educational-content-step';
-import FeedbackStep, { shouldShowCancellationReason } from './step-components/feedback-step';
-import JetpackCancellationOfferStep from './step-components/jetpack-cancellation-offer-step';
-import NextAdventureStep from './step-components/next-adventure-step';
-import SolutionsCardsUpsellStep from './step-components/solutions-cards-upsell-step';
-import UpsellStep from './step-components/upsell-step';
 import {
 	ATOMIC_REVERT_STEP,
 	CANCELLATION_OFFER_STEP,
@@ -28,13 +19,25 @@ import {
 	NEXT_ADVENTURE_STEP,
 	REMOVE_PLAN_STEP,
 	UPSELL_STEP,
-} from './steps';
+} from '../../constants';
+import { useCancelOptionsExperiment } from '../../hooks/use-cancel-options-experiment';
+import { getSolutionsForReason } from '../../utils/get-solutions-for-reason';
+import { AtomicRevertStep } from '../atomic-revert-step';
+import EducationContentStep from '../educational-content-step';
+import FeedbackStep, { shouldShowCancellationReason } from '../feedback-step';
+import JetpackCancellationOfferStep from '../jetpack-cancellation-offer-step';
+import KeepSubscriptionButton from '../keep-subscription-button';
+import NextAdventureStep from '../next-adventure-step';
+import SolutionsCardsUpsellStep from '../solutions-cards-upsell-step';
+import UpsellStep from '../upsell-step';
 import type {
 	AtomicTransfer,
 	CancellationOffer,
 	PlanProduct,
 	Purchase,
 } from '@automattic/api-core';
+
+import './style.scss';
 
 interface CancelPurchaseFormProps {
 	atomicRevertCheckOne?: boolean;
@@ -141,12 +144,16 @@ function SurveyContent( {
 	cancellationInProgress,
 	includedDomainPurchase,
 	isAkismet,
+	isVisible,
 	intent,
 	recordEvent,
 	yearlyPlanSlug,
 }: CancelPurchaseFormProps ) {
 	const { product_name: productName } = purchase;
-	const { showCards: showCancelOptionsCards } = useCancelOptionsExperiment();
+	const { showCards: showCancelOptionsCards } = useCancelOptionsExperiment(
+		purchase,
+		Boolean( isVisible )
+	);
 	const locale = useLocale();
 	if ( surveyStep === FEEDBACK_STEP ) {
 		return (
@@ -175,6 +182,7 @@ function SurveyContent( {
 					cancellationInProgress={ cancellationInProgress }
 					cancellationReason={ questionOneText }
 					closeDialog={ closeDialog }
+					flowType={ flowType }
 					intent={ intent ?? undefined }
 					onClickFreeMonthOffer={ freeMonthOfferClick }
 					onDeclineUpsell={ isLastStep ? onSubmit : clickNext }
@@ -192,6 +200,7 @@ function SurveyContent( {
 				<EducationContentStep
 					cancellationReason={ questionOneText }
 					onDecline={ isLastStep ? onSubmit : clickNext }
+					recordEvent={ recordEvent }
 					siteSlug={ siteSlug }
 					type={ upsell }
 				/>
@@ -213,6 +222,7 @@ function SurveyContent( {
 				onDeclineUpsell={ isLastStep ? onSubmit : clickNext }
 				plans={ plans }
 				purchase={ purchase }
+				recordEvent={ recordEvent }
 				refundAmount={ refundAmount }
 				upsell={ upsell ?? '' }
 			/>
@@ -424,15 +434,17 @@ function StepButtons( {
 				>
 					{ __( 'Complete removal' ) }
 				</Button>
-				<Button
-					isDestructive
-					variant="tertiary"
-					isBusy={ isCancelling }
-					disabled={ isCancelling }
-					onClick={ onSubmit }
-				>
-					{ __( 'Skip and remove' ) }
-				</Button>
+				{ surveyStep !== ATOMIC_REVERT_STEP && (
+					<Button
+						isDestructive
+						variant="tertiary"
+						isBusy={ isCancelling }
+						disabled={ isCancelling }
+						onClick={ onSubmit }
+					>
+						{ __( 'Skip and remove' ) }
+					</Button>
+				) }
 			</ButtonStack>
 		);
 	}
@@ -531,11 +543,11 @@ export default function CancelPurchaseForm( props: CancelPurchaseFormProps ) {
 	const title = getSurveyTitle( props.surveyStep ?? '' );
 	return (
 		props.isVisible && (
-			<VStack spacing={ 6 }>
+			<Stack direction="column" gap="xl">
 				{ title && <SectionHeader title={ title } level={ 3 } /> }
 				<SurveyContent { ...props } />
 				<StepButtons { ...props } canGoNext={ canGoToNextStep( props ) } />
-			</VStack>
+			</Stack>
 		)
 	);
 }

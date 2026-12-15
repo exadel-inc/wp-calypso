@@ -17,28 +17,28 @@ import { useAppContext } from '../../../../../app/context';
 import { useConsumeSearchParams } from '../../../../../app/hooks/use-consume-search-params';
 import { usePersistentView } from '../../../../../app/hooks/use-persistent-view';
 import { PerformanceTrackerStop } from '../../../../../app/performance-tracking';
-import {
-	billingHistoryRoute,
-	monetizeSubscriptionsRoute,
-	purchasesRoute,
-} from '../../../../../app/router/me';
 import { useIsSplitCancelRemoveEnabled } from '../../../../../billing/hooks/use-is-split-cancel-remove-enabled';
 import { PurchaseRemovedNotice } from '../../../../../billing/purchase-list/components/purchase-removed-notice';
 import {
 	WIDE_FIELDS,
 	DESKTOP_FIELDS,
+	COLUMN_STYLES,
 	MOBILE_FIELDS,
 	DEFAULT_VIEW,
 	getFields,
 	getItemId,
 } from '../../../../../billing/purchase-list/dataviews';
 import { useOtherUsersSitePurchases } from '../../../../../billing/purchase-list/hooks/use-other-users-site-purchases';
-import { DataViews, DataViewsCard } from '../../../../../components/dataviews';
+import { DataViews } from '../../../../../components/dataviews';
+import { DataViewsCard } from '../../../../../components/dataviews-card';
 import Notice from '../../../../../components/notice';
 import { PageHeader } from '../../../../../components/page-header';
 import PageLayout from '../../../../../components/page-layout';
 import RouterLinkButton from '../../../../../components/router-link-button';
 import { adjustDataViewFieldsForWidth } from '../../../../../utils/dataviews-width';
+import { billingHistoryRoute } from '../history/route';
+import { monetizeSubscriptionsRoute } from '../monetize-subscriptions/route';
+import { purchasesRoute } from './route';
 
 export default function PurchasesList() {
 	const { supports } = useAppContext();
@@ -89,6 +89,14 @@ export default function PurchasesList() {
 			: [ 'site' ],
 		lockQueryParamFilters: ! supportsMe,
 	} );
+
+	// A saved view keeps the layout it was saved with, so apply the widths here
+	// rather than only in the default view.
+	const viewWithColumnStyles = useMemo(
+		() =>
+			view.type === 'table' ? { ...view, layout: { ...view.layout, styles: COLUMN_STYLES } } : view,
+		[ view ]
+	);
 
 	const ref = useResizeObserver( ( entries ) => {
 		const firstEntry = entries[ 0 ];
@@ -220,7 +228,7 @@ export default function PurchasesList() {
 						isLoading={ isLoading }
 						data={ filteredSubscriptions }
 						fields={ purchasesDataFields }
-						view={ view }
+						view={ viewWithColumnStyles }
 						onChangeView={ updateView }
 						onReset={ resetView }
 						defaultLayouts={ { table: {} } }

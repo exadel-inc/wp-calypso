@@ -1,9 +1,11 @@
 import config from '@automattic/calypso-config';
 import page from '@automattic/calypso-router';
 import { getUrlParts } from '@automattic/calypso-url';
+import { setUpPendingSocialLink } from 'calypso/blocks/login/utils/pending-social-link';
 import { takeSocialConnectHandoff } from 'calypso/lib/login/social-connect-handoff-storage';
 import { isGravPoweredOAuth2Client } from 'calypso/lib/oauth2-clients';
 import { DesktopLoginStart, DesktopLoginFinalize } from 'calypso/login/desktop-login';
+import { consumeDesktopLoginState } from 'calypso/login/desktop-login/state';
 import { SOCIAL_HANDOFF_CONNECT_ACCOUNT } from 'calypso/state/action-types';
 import { isUserLoggedIn, getCurrentUserLocale } from 'calypso/state/current-user/selectors';
 import { fetchOAuth2ClientData } from 'calypso/state/oauth2-clients/actions';
@@ -23,6 +25,12 @@ const enhanceContextWithLogin = ( context ) => {
 		query,
 		isServerSide,
 	} = context;
+
+	// Brings back a focused social link (Claude) that a login through another site (Apple, GitHub)
+	// took out of the page. Runs before the handoff below, so that a handed-off link is stored too.
+	if ( ! isServerSide ) {
+		setUpPendingSocialLink( context.store, path );
+	}
 
 	// Process a social login handoff from /start/user.
 	const handoff = isServerSide ? null : takeSocialConnectHandoff();
@@ -117,9 +125,20 @@ export function desktopLogin( context, next ) {
 }
 
 export function desktopLoginFinalize( context, next ) {
+	// The login state lives in the browser, so it is only checked there.
+	if ( context.isServerSide ) {
+		return next();
+	}
+
 	const { hash } = context;
+	// Only finish a login in the Desktop app, and when a `state` comes back, only if it matches
+	// the one stored when the login started. Desktop app releases from before the app sent
+	// a `state` return none, so a missing one is still accepted.
+	const isExpectedState = consumeDesktopLoginState( hash?.state ) || ! hash?.state;
+	const isExpectedLogin = !! window.electron && isExpectedState;
+	const error = hash?.error ?? ( isExpectedLogin ? undefined : 'Unexpected login state' );
 	context.primary = (
-		<DesktopLoginFinalize error={ hash?.error } accessToken={ hash?.access_token } />
+		<DesktopLoginFinalize error={ error } accessToken={ error ? undefined : hash?.access_token } />
 	);
 	next();
 }

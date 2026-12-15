@@ -4,19 +4,16 @@ import { useNavigate } from '@tanstack/react-router';
 import { __, sprintf } from '@wordpress/i18n';
 import { useCallback, useEffect } from 'react';
 import Breadcrumbs from '../../../../../../app/breadcrumbs';
-import { domainRoute } from '../../../../../../app/router/domains';
 import { withSnackbar } from '../../../../../../app/snackbars/with-snackbar';
 import { PageHeader } from '../../../../../../components/page-header';
 import PageLayout from '../../../../../../components/page-layout';
 import DnsDescription from '../../../../../../domains/dns/components/dns-description';
 import { DomainDnsNameserversNotice } from '../../../../../../domains/dns/components/dns-nameservers-notice';
 import DNSRecordForm from '../../../../../../domains/dns/components/dns-record-form';
-import { DNS_RECORD_CONFIGS } from '../../../../../../domains/dns/records/dns-record-configs';
+import { DNS_RECORD_CONFIGS } from '../../../../../../domains/dns/dataviews/dns-record-configs';
 import { getProcessedRecord } from '../../../../../../domains/dns/utils/records';
-import type {
-	DnsRecordTypeFormData,
-	DnsRecordFormData,
-} from '../../../../../../domains/dns/records/dns-record-configs';
+import { domainRoute } from '../../route';
+import type { DnsRecordTypeFormData, DnsRecordFormData } from '../../../../../../domains/dns/types';
 import type { DnsRecord } from '@automattic/api-core';
 
 export default function DomainEditDNS() {

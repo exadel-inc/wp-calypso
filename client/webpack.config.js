@@ -2,6 +2,7 @@
  * WARNING: No ES6 modules here. Not transpiled! *
  */
 
+const fs = require( 'fs' );
 const path = require( 'path' );
 const FileConfig = require( '@automattic/calypso-build/webpack/file-loader' );
 const Minify = require( '@automattic/calypso-build/webpack/minify' );
@@ -16,7 +17,6 @@ const autoprefixerPlugin = require( 'autoprefixer' );
 const CircularDependencyPlugin = require( 'circular-dependency-plugin' );
 const Dotenv = require( 'dotenv-webpack' );
 const MomentTimezoneDataPlugin = require( 'moment-timezone-data-webpack-plugin' );
-const pkgDir = require( 'pkg-dir' );
 const webpack = require( 'webpack' );
 const { BundleAnalyzerPlugin } = require( 'webpack-bundle-analyzer' );
 const cacheIdentifier = require( '../build-tools/babel/babel-loader-cache-identifier' );
@@ -158,17 +158,19 @@ function filterEntrypoints( entrypoints ) {
  * @param {string} pkgName Name of the package to search for.
  */
 function findPackage( pkgName ) {
-	const fullPath = require.resolve( pkgName );
-	const packagePath = pkgDir.sync( fullPath );
-	return packagePath;
+	let dir = path.dirname( require.resolve( pkgName ) );
+	while ( ! fs.existsSync( path.join( dir, 'package.json' ) ) ) {
+		dir = path.dirname( dir );
+	}
+	return dir;
 }
 
 if ( ! process.env.BROWSERSLIST_ENV ) {
 	process.env.BROWSERSLIST_ENV = browserslistEnv;
 }
 
-let outputFilename = '[name].[contenthash].min.js';
-let outputChunkFilename = '[name].[contenthash].min.js';
+let outputFilename = '[name].[contenthash:12].min.js';
+let outputChunkFilename = '[name].[contenthash:12].min.js';
 
 // we should not use chunkhash in development: https://github.com/webpack/webpack-dev-server/issues/377#issuecomment-241258405
 // also we don't minify so dont name them .min.js
@@ -177,9 +179,12 @@ if ( isDevelopment ) {
 	outputChunkFilename = '[name].js';
 }
 
-const cssFilename = cssNameFromFilename( outputFilename ).replace( '[contenthash]', '[chunkhash]' );
+const cssFilename = cssNameFromFilename( outputFilename ).replace(
+	/\[contenthash(:\d+)?\]/,
+	'[chunkhash]'
+);
 const cssChunkFilename = cssNameFromFilename( outputChunkFilename ).replace(
-	'[contenthash]',
+	/\[contenthash(:\d+)?\]/,
 	'[chunkhash]'
 );
 
@@ -255,6 +260,13 @@ const webpackConfig = {
 			{
 				test: /\.m?js$/,
 				resolve: { fullySpecified: false },
+			},
+			// number-formatters imports `@wordpress/date` only so WordPress's dependency
+			// extraction lists `wp-date`; it reads `window.wp.date`, which Calypso never sets.
+			// Bundling the import would add moment and moment-timezone to every entry.
+			{
+				include: findPackage( '@automattic/number-formatters' ),
+				resolve: { alias: { '@wordpress/date': false } },
 			},
 			TranspileConfig.loader( {
 				workerCount,
@@ -402,7 +414,6 @@ const webpackConfig = {
 				exclude: [ /node_modules/ ],
 			} ),
 	].filter( Boolean ),
-	externals: [ 'keytar' ],
 
 	...( shouldUsePersistentCache
 		? {

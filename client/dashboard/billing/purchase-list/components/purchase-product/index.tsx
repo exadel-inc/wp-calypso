@@ -1,12 +1,19 @@
 import { createInterpolateElement } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { Link } from '@wordpress/ui';
-import { purchasesRoute } from '../../../../app/router/me';
+import { purchasesRoute } from '../../../../app-dotcom/routes/me/billing/purchases/route';
 import RouterLinkButton from '../../../../components/router-link-button';
-import { getSubtitleForDisplay } from '../../../../utils/purchase';
+import { getSubtitleForDisplay, isGiftedPlanPurchase } from '../../../../utils/purchase';
+import { GiftPurchaseRecipient } from '../../../components/gift-purchase';
 import type { Purchase, Site } from '@automattic/api-core';
 
+import './style.scss';
+
 export function PurchaseProduct( { purchase, site }: { purchase: Purchase; site?: Site } ) {
+	if ( isGiftedPlanPurchase( purchase ) ) {
+		return <GiftPurchaseRecipient purchase={ purchase } />;
+	}
+
 	if ( purchase.is_attached_to_holding_site ) {
 		return null;
 	}

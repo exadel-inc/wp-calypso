@@ -2,21 +2,21 @@ import { useNavigate } from '@tanstack/react-router';
 import {
 	__experimentalToggleGroupControl as ToggleGroupControl,
 	__experimentalToggleGroupControlOption as ToggleGroupControlOption,
-	__experimentalVStack as VStack,
 } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
+import { Stack } from '@wordpress/ui';
 import { useState } from 'react';
 import { useAnalytics } from '../../../../app/analytics';
 import { useAuth } from '../../../../app/auth';
 import Breadcrumbs from '../../../../app/breadcrumbs';
-import { chooseDomainRoute } from '../../../../app/router/emails';
 import { PageHeader } from '../../../../components/page-header';
 import PageLayout from '../../../../components/page-layout';
-import { GoogleWorkspaceCard } from '../../../../emails/email-plans/components/google-workspace-card';
-import { TitanPlanGrid } from '../../../../emails/email-plans/components/titan-plan-grid';
-import { useAnnualSavings } from '../../../../emails/email-plans/hooks/use-annual-savings';
 import { useEmailProduct } from '../../../../emails/hooks/use-email-product';
+import { GoogleWorkspaceCard } from '../../../../emails/plans/components/google-workspace-card';
+import { TitanPlanGrid } from '../../../../emails/plans/components/titan-plan-grid';
+import { useAnnualSavings } from '../../../../emails/plans/hooks/use-annual-savings';
 import { IntervalLength, MailboxProvider, TitanPlanTier } from '../../../../emails/types';
+import { chooseDomainRoute } from '../choose-domain/route';
 
 import './style.scss';
 
@@ -84,7 +84,7 @@ export default function ChooseEmailPlan() {
 					/>
 				</ToggleGroupControl>
 			</div>
-			<VStack className="choose-email-solution-wide" spacing={ 6 }>
+			<Stack direction="column" gap="xl" className="choose-email-solution-wide">
 				<TitanPlanGrid
 					domainName=""
 					interval={ billingInterval }
@@ -98,7 +98,7 @@ export default function ChooseEmailPlan() {
 					hasFreeTrial={ false }
 					onSelect={ () => selectPlan( MailboxProvider.Google ) }
 				/>
-			</VStack>
+			</Stack>
 		</PageLayout>
 	);
 }

@@ -1,5 +1,6 @@
 import { DomainProductSlugs, fetchShoppingCart, launchSite } from '@automattic/api-core';
 import { wowFunnelPendingQuery } from '@automattic/api-queries';
+import { browserLocation } from '@automattic/calypso-url';
 import {
 	addProductsToCart,
 	clearStepPersistedState,
@@ -56,20 +57,20 @@ import type { MinimalRequestCartProduct, ResponseCart } from '@automattic/shoppi
 import type { Store } from 'redux';
 
 // The cart endpoint occasionally leaves a request unanswered while asking again succeeds at once,
-// so `findCartKeyFromSiteSlug` makes short attempts. The user waits on the processing screen.
+// so the read makes several attempts, with the same limit as `findCartKeyFromSiteSlug`. On a slow
+// connection, a cart can take over a second to answer. The user waits on the processing screen.
 const CART_READ_ATTEMPTS = 3;
-const CART_READ_ATTEMPT_TIMEOUT_MS = 1000;
+const CART_READ_ATTEMPT_TIMEOUT_MS = 5000;
 
-// The site's cart, or null when it doesn't answer in time.
-function readCart( siteId: number ): Promise< ResponseCart | null > {
+// The first cart to answer, or null when none answers in time. A request that runs out of time
+// cannot be aborted, so later attempts keep waiting on it, and a slow answer still counts.
+function readCart( requests: Promise< ResponseCart >[] ): Promise< ResponseCart | null > {
 	let timer: ReturnType< typeof setTimeout > | undefined;
 	const timeout = new Promise< null >( ( resolve ) => {
 		timer = setTimeout( () => resolve( null ), CART_READ_ATTEMPT_TIMEOUT_MS );
 	} );
 
-	return Promise.race( [ fetchShoppingCart( siteId ), timeout ] ).finally( () =>
-		clearTimeout( timer )
-	);
+	return Promise.race( [ ...requests, timeout ] ).finally( () => clearTimeout( timer ) );
 }
 
 /**
@@ -77,9 +78,12 @@ function readCart( siteId: number ): Promise< ResponseCart | null > {
  * own failures, so this reads back the cart checkout will open, which is keyed by site ID.
  */
 async function findMappingInCart( siteId: number, domain: string ): Promise< string | null > {
+	const requests: Promise< ResponseCart >[] = [];
+
 	try {
 		for ( let attempt = 1; attempt <= CART_READ_ATTEMPTS; attempt++ ) {
-			const cart = await readCart( siteId );
+			requests.push( fetchShoppingCart( siteId ) );
+			const cart = await readCart( requests );
 
 			if ( cart ) {
 				const mapping = cart.products.find(
@@ -139,15 +143,25 @@ async function initialize( reduxStore: Store ) {
 		return stepsWithRequiredLogin( getLaunchSiteSteps( null, null ) );
 	}
 
-	const siteSlug = getCurrentQueryParams().get( 'siteSlug' );
+	const query = getCurrentQueryParams();
+	const siteSlug = query.get( 'siteSlug' );
+	const siteIdParam = query.get( 'siteId' );
 	const site = siteSlug
 		? await resolveSelect( SITE_STORE )
 				.getSite( siteSlug )
 				.catch( () => undefined )
 		: undefined;
 
-	if ( ! site ) {
-		window.location.replace( '/sites' );
+	// The site-launch step shows the site `siteId` names, when there is one, but the flow launches
+	// the one `siteSlug` names, so both must be the same site. Navigating keeps a repeated param's
+	// last value, while this reads the first, so a repeated one is refused too.
+	const isSiteAmbiguous =
+		query.getAll( 'siteSlug' ).length > 1 ||
+		query.getAll( 'siteId' ).length > 1 ||
+		( !! siteIdParam && siteIdParam !== String( site?.ID ) );
+
+	if ( ! site || isSiteAmbiguous ) {
+		browserLocation.replace( '/sites' );
 		return false;
 	}
 
@@ -297,7 +311,7 @@ const launchSiteFlow: FlowV2< typeof initialize > = {
 				...( previewSite && { skippable: true } ),
 				...( isPlansFirstStep && {
 					wrapperProps: {
-						goBack: () => window.location.assign( getLaunchReturnUrl( launchParams ) ),
+						goBack: () => browserLocation.assign( getLaunchReturnUrl( launchParams ) ),
 					},
 				} ),
 			},
@@ -424,7 +438,7 @@ const launchSiteFlow: FlowV2< typeof initialize > = {
 			}
 
 			if ( cartItems?.length === 0 ) {
-				return window.location.replace( launchDestination );
+				return browserLocation.replace( launchDestination );
 			}
 
 			try {
@@ -457,7 +471,7 @@ const launchSiteFlow: FlowV2< typeof initialize > = {
 			setSignupCompleteSlug( launchParams.siteSlug );
 			setSignupCompleteFlowName( LAUNCH_SITE_FLOW );
 
-			return window.location.replace(
+			return browserLocation.replace(
 				getLaunchCheckoutUrl( launchParams, destination, { launched } )
 			);
 		};
@@ -514,7 +528,7 @@ const launchSiteFlow: FlowV2< typeof initialize > = {
 					// Skipping leaves the preview unlaunched, so it goes back to the preview itself, or to its
 					// Overview until its first build gives it a share link.
 					if ( providedDependencies?.action === 'skip_plan' ) {
-						return window.location.assign(
+						return browserLocation.assign(
 							previewSite?.share_url ||
 								buildDashboardLink( 'dotcom', `/sites/${ launchParams.siteSlug }` )
 						);
@@ -528,6 +542,9 @@ const launchSiteFlow: FlowV2< typeof initialize > = {
 
 					return launch();
 				}
+
+				case STEPS.SITE_LAUNCH.slug:
+					return launch();
 
 				case STEPS.PROCESSING.slug: {
 					if ( providedDependencies?.processingResult === ProcessingResult.FAILURE ) {
@@ -549,9 +566,14 @@ const launchSiteFlow: FlowV2< typeof initialize > = {
 						return navigate( STEPS.ERROR.slug );
 					}
 
-					// Nothing was queued: the flow started here (no domain or plan step) or was refreshed.
+					// Nothing was queued: the page was opened at this step or refreshed on it. Start over,
+					// so the site launches only once the user has asked for it.
 					if ( providedDependencies?.processingResult === ProcessingResult.NO_ACTION ) {
-						return launch();
+						return navigate(
+							( stepSlugs[ 0 ] ?? STEPS.DOMAIN_SEARCH.slug ) as typeof currentStepSlug,
+							undefined,
+							true
+						);
 					}
 
 					const isLaunchRefused =
