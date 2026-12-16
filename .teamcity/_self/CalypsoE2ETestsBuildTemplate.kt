@@ -244,10 +244,32 @@ object CalypsoE2ETestsBuildTemplate : Template({
 					echo "E2E TEARDOWN LEAK - ${'$'}PENDING_COUNT deferred account close(s) were not completed."
 					echo "##teamcity[buildProblem description='E2E teardown leak: ${'$'}PENDING_COUNT deferred close(s) not completed' identity='e2e_teardown_pending']"
 				fi
+				# A marker whose close error is `atomic-site` means the account's Atomic site
+				# was still deprovisioning when the reap gave up. The server-side sweeper
+				# closes such test users once they age out, so warn instead of failing the
+				# run. Any other marker, including one that cannot be parsed, still fails it.
+				ATOMIC_MARKERS=""
+				OTHER_MARKERS=""
 				if [ -n "${'$'}MARKERS" ]; then
-					COUNT=${'$'}( printf '%s\n' "${'$'}MARKERS" | wc -l | tr -d ' ' )
+					while IFS= read -r marker; do
+						if node -e 'const e = JSON.parse( require( "fs" ).readFileSync( process.argv[ 1 ], "utf8" ) ).error; process.exit( typeof e === "string" && e.includes( "atomic-site" ) ? 0 : 1 );' "${'$'}marker" 2>/dev/null; then
+							ATOMIC_MARKERS="${'$'}ATOMIC_MARKERS${'$'}marker"${'$'}'\n'
+						else
+							OTHER_MARKERS="${'$'}OTHER_MARKERS${'$'}marker"${'$'}'\n'
+						fi
+					done <<< "${'$'}MARKERS"
+				fi
+				if [ -n "${'$'}ATOMIC_MARKERS" ]; then
+					ATOMIC_COUNT=${'$'}( printf '%s' "${'$'}ATOMIC_MARKERS" | wc -l | tr -d ' ' )
+					echo "E2E TEARDOWN WARNING - the following test users were not closed because their Atomic site was still being removed:"
+					printf '%s' "${'$'}ATOMIC_MARKERS" | while IFS= read -r marker; do cat "${'$'}marker" 2>/dev/null || true; done
+					echo "##teamcity[message text='E2E teardown: ${'$'}ATOMIC_COUNT Atomic test user(s) left for the wpcom sweeper' status='WARNING']"
+					echo "##teamcity[buildStatus text='{build.status.text}; ${'$'}ATOMIC_COUNT Atomic test user(s) left for the wpcom sweeper']"
+				fi
+				if [ -n "${'$'}OTHER_MARKERS" ]; then
+					COUNT=${'$'}( printf '%s' "${'$'}OTHER_MARKERS" | wc -l | tr -d ' ' )
 					echo "E2E TEARDOWN LEAK - the following test users were not closed (their blogs leak with them):"
-					printf '%s\n' "${'$'}MARKERS" | while IFS= read -r marker; do cat "${'$'}marker" 2>/dev/null || true; done
+					printf '%s' "${'$'}OTHER_MARKERS" | while IFS= read -r marker; do cat "${'$'}marker" 2>/dev/null || true; done
 					# A buildProblem service message fails the build regardless of the runner exit code
 					# (nonZeroExitCode = false). Do NOT add 'exit 1': this ALWAYS step must leave green runs green.
 					echo "##teamcity[buildProblem description='E2E teardown leak: ${'$'}COUNT test user(s) not closed - see %PROJECT%/output' identity='e2e_teardown_leak']"
