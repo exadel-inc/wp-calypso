@@ -244,10 +244,7 @@ object CalypsoE2ETestsBuildTemplate : Template({
 					echo "E2E TEARDOWN LEAK - ${'$'}PENDING_COUNT deferred account close(s) were not completed."
 					echo "##teamcity[buildProblem description='E2E teardown leak: ${'$'}PENDING_COUNT deferred close(s) not completed' identity='e2e_teardown_pending']"
 				fi
-				# A marker whose close error is `atomic-site` means the account's Atomic site
-				# was still deprovisioning when the reap gave up. The server-side sweeper
-				# closes such test users once they age out, so warn instead of failing the
-				# run. Any other marker, including one that cannot be parsed, still fails it.
+				# Atomic-only leaks warn (the wpcom sweeper closes them later); any other marker fails the build.
 				ATOMIC_MARKERS=""
 				OTHER_MARKERS=""
 				if [ -n "${'$'}MARKERS" ]; then
