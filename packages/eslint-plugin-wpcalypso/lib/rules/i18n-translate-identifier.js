@@ -31,6 +31,7 @@ const rule = ( module.exports = function ( context ) {
 				node.parent &&
 				node.parent.type === 'VariableDeclarator' &&
 				node.parent.id &&
+				node.parent.id.type === 'Identifier' &&
 				node.parent.id.name !== I18N_CALYPSO_TRANSLATE_FUNCTION
 			) {
 				context.report( {

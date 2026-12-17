@@ -22,6 +22,7 @@ The following patterns are not warnings:
 
 ```js
 const translate = useTranslate();
+const { localeSlug } = useTranslate();
 ```
 
 ```js

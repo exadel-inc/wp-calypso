@@ -27,6 +27,7 @@ new RuleTester( {
 		'const translate = useTranslate();',
 		'let translate = useTranslate();',
 		'useTranslate();',
+		'const { localeSlug } = useTranslate();',
 		'const { __ } = useI18n();',
 		'const { _n } = useI18n();',
 		'const { __, _n, _nx, _x } = useI18n();',
