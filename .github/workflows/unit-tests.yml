@@ -26,10 +26,6 @@ env:
   # still need a build are built by `yarn build-packages:unit-tests`.
   SKIP_CALYPSO_POSTINSTALL: 'true'
   SKIP_TSC: 'true'
-  # lib/logger/test mocks the file system with mock-fs and declares /tmp
-  # itself; mock-fs also creates os.tmpdir(), which is /tmp unless TMPDIR is
-  # set, and the two collide.
-  TMPDIR: ${{ runner.temp }}
 
 jobs:
   test-client:
@@ -37,6 +33,11 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+      # lib/logger/test mocks the file system with mock-fs and declares /tmp
+      # itself; mock-fs also creates os.tmpdir(), which is /tmp unless TMPDIR is
+      # set, and the two collide. The runner context is not available in `env`
+      # at workflow or job level, so it is set here.
+      - run: echo "TMPDIR=$RUNNER_TEMP" >> "$GITHUB_ENV"
       - run: corepack enable
       - uses: actions/setup-node@v4
         with:
@@ -53,6 +54,11 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+      # lib/logger/test mocks the file system with mock-fs and declares /tmp
+      # itself; mock-fs also creates os.tmpdir(), which is /tmp unless TMPDIR is
+      # set, and the two collide. The runner context is not available in `env`
+      # at workflow or job level, so it is set here.
+      - run: echo "TMPDIR=$RUNNER_TEMP" >> "$GITHUB_ENV"
       - run: corepack enable
       - uses: actions/setup-node@v4
         with:
@@ -70,6 +76,11 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+      # lib/logger/test mocks the file system with mock-fs and declares /tmp
+      # itself; mock-fs also creates os.tmpdir(), which is /tmp unless TMPDIR is
+      # set, and the two collide. The runner context is not available in `env`
+      # at workflow or job level, so it is set here.
+      - run: echo "TMPDIR=$RUNNER_TEMP" >> "$GITHUB_ENV"
       - run: corepack enable
       - uses: actions/setup-node@v4
         with:
