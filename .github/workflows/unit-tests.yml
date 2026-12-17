@@ -1,8 +1,9 @@
 name: Unit tests
 
-# Runs bin/unit-test-suite.mjs, the same entry point as the "Unit tests" build
-# in .teamcity/_self/projects/WebApp.kt: client, server, packages, dashboard,
-# apps and build-tools tests, type checks, the Vite and Storybook smoke checks.
+# The same checks as the "Unit tests" build in .teamcity/_self/projects/WebApp.kt
+# (bin/unit-test-suite.mjs), split across jobs. The suite runs the client tests
+# and the type checks side by side on a 12-core machine; a standard GitHub
+# runner (4 cores, 16 GB) cannot hold both at once and the job gets killed.
 on:
   pull_request:
   push:
@@ -16,45 +17,66 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.head.label || github.ref }}
   cancel-in-progress: true
 
+env:
+  NODE_ENV: test
+  # Unit tests do not use browsers or Electron, so skip those downloads.
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+  ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+  # Vitest and tsc read workspace packages from source; the packages that
+  # still need a build are built by `yarn build-packages:unit-tests`.
+  SKIP_CALYPSO_POSTINSTALL: 'true'
+  SKIP_TSC: 'true'
+  # lib/logger/test mocks the file system with mock-fs and declares /tmp
+  # itself; mock-fs also creates os.tmpdir(), which is /tmp unless TMPDIR is
+  # set, and the two collide.
+  TMPDIR: ${{ runner.temp }}
+
 jobs:
-  unit-tests:
+  test-client:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
-    env:
-      NODE_ENV: test
-      # Unit tests do not use browsers or Electron, so skip those downloads.
-      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
-      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
-      # Vitest and tsc read workspace packages from source; the packages that
-      # still need a build are built by `yarn build-packages:unit-tests` below.
-      SKIP_CALYPSO_POSTINSTALL: 'true'
-      SKIP_TSC: 'true'
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-
+      - run: corepack enable
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
+          cache: yarn
+      - run: yarn install --immutable
+      - run: yarn dedupe --check
+      - run: yarn build-packages:unit-tests
+      - run: yarn test-client --maxWorkers=3
+      - run: yarn test-dashboard --maxWorkers=3
 
-      # package.json pins yarn through the packageManager field.
+  test-other:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
       - run: corepack enable
-
-      - name: Install dependencies
-        run: yarn install --immutable
-
-      - name: Check for duplicated packages
-        run: yarn dedupe --check
-
-      - name: Build packages needed by the tests
-        run: yarn build-packages:unit-tests
-
-      - name: Run the unit test suite
-        run: ./bin/unit-test-suite.mjs
-
-      - name: Upload test results
-        if: always()
-        uses: actions/upload-artifact@v4
+      - uses: actions/setup-node@v4
         with:
-          name: test-results
-          path: test_results
-          if-no-files-found: ignore
+          node-version-file: .nvmrc
+          cache: yarn
+      - run: yarn install --immutable
+      - run: yarn build-packages:unit-tests
+      - run: yarn test-server --maxWorkers=3
+      - run: yarn test-build-tools --maxWorkers=3
+      - run: yarn test-apps --maxWorkers=3
+      - run: yarn test-packages --maxWorkers=3
+
+  typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: corepack enable
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: yarn
+      - run: yarn install --immutable
+      - run: node bin/check-packages-tsconfig-references.mjs
+      - run: yarn typecheck
+      - run: yarn tsc --noEmit --project build-tools/tsconfig.json
+      - run: yarn tsc --noEmit --project test/e2e/tsconfig.json
