@@ -1,0 +1,60 @@
+name: Unit tests
+
+# Runs bin/unit-test-suite.mjs, the same entry point as the "Unit tests" build
+# in .teamcity/_self/projects/WebApp.kt: client, server, packages, dashboard,
+# apps and build-tools tests, type checks, the Vite and Storybook smoke checks.
+on:
+  pull_request:
+  push:
+    branches:
+      - trunk
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.head.label || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      NODE_ENV: test
+      # Unit tests do not use browsers or Electron, so skip those downloads.
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      # Vitest and tsc read workspace packages from source; the packages that
+      # still need a build are built by `yarn build-packages:unit-tests` below.
+      SKIP_CALYPSO_POSTINSTALL: 'true'
+      SKIP_TSC: 'true'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      # package.json pins yarn through the packageManager field.
+      - run: corepack enable
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Check for duplicated packages
+        run: yarn dedupe --check
+
+      - name: Build packages needed by the tests
+        run: yarn build-packages:unit-tests
+
+      - name: Run the unit test suite
+        run: ./bin/unit-test-suite.mjs
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: test_results
+          if-no-files-found: ignore

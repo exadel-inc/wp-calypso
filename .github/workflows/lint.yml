@@ -1,0 +1,61 @@
+name: Lint
+
+# Mirrors the "Code style" build in .teamcity/_self/projects/WebApp.kt:
+# ESLint on the files changed by the pull request, then the repository-wide
+# config, state-action, stylelint and mixed-indent checks.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.head.label || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NODE_ENV: test
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      # Linters read workspace packages from source, so skip building them.
+      SKIP_CALYPSO_POSTINSTALL: 'true'
+      SKIP_TSC: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - run: corepack enable
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: ESLint changed files
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          files=$(git diff --name-only --diff-filter=d "origin/${BASE_REF}...HEAD" \
+            | grep -E '(\.[cm]?[jt]sx?|\.json|\.md)$' || true)
+          if [ -z "$files" ]; then
+            echo "No affected files to lint"
+          else
+            printf '%s\n' "$files" | xargs -d '\n' -n 200 yarn run eslint
+          fi
+
+      - name: Repository checks
+        run: |
+          yarn run lint:unused-state-action-types
+          yarn run lint:config-defaults
+
+      - name: Stylelint
+        run: |
+          yarn run lint:css
+          yarn run lint:mixedindent
