@@ -164,9 +164,19 @@ export class TitleFormatEditor extends Component {
 			currentContent.createEntity( 'TOKEN', 'IMMUTABLE', { name } );
 			const tokenEntity = currentContent.getLastCreatedEntityKey();
 
+			const offset = currentSelection.getStartOffset();
+			const block = currentContent.getBlockForKey( currentSelection.getStartKey() );
+			// Token titles are padded with whitespace, so a preceding token needs its own check.
+			const needsSpace =
+				offset > 0 &&
+				( block.getEntityAt( offset - 1 ) || ! /\s/.test( block.getText().charAt( offset - 1 ) ) );
+			const withSpace = needsSpace
+				? Modifier.replaceText( currentContent, currentSelection, ' ' )
+				: currentContent;
+
 			const contentState = Modifier.replaceText(
-				editorState.getCurrentContent(),
-				currentSelection,
+				withSpace,
+				needsSpace ? withSpace.getSelectionAfter() : currentSelection,
 				mapTokenTitleForEditor( title ),
 				null,
 				tokenEntity
