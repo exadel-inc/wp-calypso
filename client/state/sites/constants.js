@@ -22,7 +22,6 @@ export const SITE_REQUEST_FIELDS = [
 	'launch_status',
 	'site_migration',
 	'site_owner',
-	'is_core_site_editor_enabled',
 	'is_wpcom_atomic',
 	'is_wpcom_staging_site',
 	'was_ecommerce_trial',
