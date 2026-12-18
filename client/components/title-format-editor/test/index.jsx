@@ -32,4 +32,32 @@ describe( 'TitleFormatEditor', () => {
 
 		expect( onChange ).toHaveBeenCalledWith( 'posts', [ { type: 'siteName' } ] );
 	} );
+
+	test( 'separates consecutive tokens with a space', () => {
+		const onChange = vi.fn();
+
+		render(
+			<TitleFormatEditor
+				onChange={ onChange }
+				shouldShowSeoArchiveTitleButton={ false }
+				titleData={ {
+					post: { title: 'Example title' },
+					site: { description: 'Example tagline', name: 'Example site' },
+				} }
+				titleFormats={ [] }
+				tokens={ { siteName: 'Site Name', tagline: 'Tagline' } }
+				translate={ ( value ) => value }
+				type={ { label: 'Front page', value: 'frontPage' } }
+			/>
+		);
+
+		fireEvent.click( screen.getByText( 'Site Name' ) );
+		fireEvent.click( screen.getByText( 'Tagline' ) );
+
+		expect( onChange ).toHaveBeenLastCalledWith( 'frontPage', [
+			{ type: 'siteName' },
+			{ type: 'string', value: ' ' },
+			{ type: 'tagline' },
+		] );
+	} );
 } );
