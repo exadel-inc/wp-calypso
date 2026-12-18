@@ -1,5 +1,5 @@
 import { withStorageKey } from '@automattic/state-utils';
-import { EDITOR_STOP, POST_SAVE_SUCCESS } from 'calypso/state/action-types';
+import { EDITOR_STOP } from 'calypso/state/action-types';
 import { combineReducers } from 'calypso/state/utils';
 import imageEditor from './image-editor/reducer';
 
@@ -14,8 +14,6 @@ export function postId( state = null, action ) {
 	switch ( action.type ) {
 		case EDITOR_STOP:
 			return null;
-		case POST_SAVE_SUCCESS:
-			return state === action.postId ? action.savedPost.ID : state;
 	}
 
 	return state;

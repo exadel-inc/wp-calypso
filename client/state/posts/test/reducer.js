@@ -6,9 +6,6 @@ import {
 	POST_REQUEST,
 	POST_REQUEST_SUCCESS,
 	POST_REQUEST_FAILURE,
-	POST_RESTORE,
-	POST_RESTORE_FAILURE,
-	POST_SAVE_SUCCESS,
 	POSTS_RECEIVE,
 	POSTS_REQUEST,
 	POSTS_REQUEST_FAILURE,
@@ -373,70 +370,6 @@ describe( 'reducer', () => {
 				status: 'draft',
 				type: 'post',
 			} );
-		} );
-
-		test( 'should apply pending restore status on restore actions', () => {
-			let original = deepFreeze( {} );
-			original = queries( original, {
-				type: POSTS_REQUEST_SUCCESS,
-				siteId: 2916284,
-				query: { status: 'trash' },
-				found: 1,
-				posts: [
-					{
-						ID: 841,
-						site_ID: 2916284,
-						global_ID: '48b6010b559efe6a77a429773e0cbf12',
-						title: 'Trashed',
-						status: 'trash',
-						type: 'post',
-					},
-				],
-			} );
-
-			const state = queries( original, {
-				type: POST_RESTORE,
-				siteId: 2916284,
-				postId: 841,
-			} );
-
-			expect( state[ 2916284 ].getItem( 841 ).status ).toEqual( '__RESTORE_PENDING' );
-			expect( state[ 2916284 ].getItems( { status: 'trash' } ) ).toHaveLength( 0 );
-		} );
-
-		test( 'should apply pending trash status on restore failure actions', () => {
-			let original = deepFreeze( {} );
-			original = queries( original, {
-				type: POSTS_REQUEST_SUCCESS,
-				siteId: 2916284,
-				query: { status: 'trash' },
-				found: 1,
-				posts: [
-					{
-						ID: 841,
-						site_ID: 2916284,
-						global_ID: '48b6010b559efe6a77a429773e0cbf12',
-						title: 'Trashed',
-						status: 'trash',
-						type: 'post',
-					},
-				],
-			} );
-
-			original = queries( original, {
-				type: POST_RESTORE,
-				siteId: 2916284,
-				postId: 841,
-			} );
-
-			const state = queries( original, {
-				type: POST_RESTORE_FAILURE,
-				siteId: 2916284,
-				postId: 841,
-			} );
-
-			expect( state[ 2916284 ].getItem( 841 ).status ).toEqual( 'trash' );
-			expect( state[ 2916284 ].getItems( { status: 'trash' } ) ).toHaveLength( 1 );
 		} );
 
 		test( 'should persist state', () => {
@@ -1118,44 +1051,6 @@ describe( 'reducer', () => {
 			).toEqual( emptyEditsState );
 		} );
 
-		test( "should ignore reset edits action when discarded site doesn't exist", () => {
-			const original = deepFreeze( {} );
-			const state = edits( original, {
-				type: POST_SAVE_SUCCESS,
-				siteId: 2916284,
-				postId: 841,
-			} );
-
-			expect( state ).toEqual( original );
-		} );
-
-		test( 'should copy edits when the post is saved and prior postId was null', () => {
-			const state = edits(
-				deepFreeze( {
-					2916284: {
-						'': [ { title: 'Ribs & Chicken' } ],
-						842: [ { title: 'I like turtles' } ],
-					},
-				} ),
-				{
-					type: POST_SAVE_SUCCESS,
-					siteId: 2916284,
-					postId: null,
-					savedPost: {
-						ID: 841,
-						title: 'Ribs',
-					},
-				}
-			);
-
-			expect( state ).toEqual( {
-				2916284: {
-					841: [ { title: 'Ribs & Chicken' } ],
-					842: [ { title: 'I like turtles' } ],
-				},
-			} );
-		} );
-
 		test( "should ignore stop editor action when site doesn't exist", () => {
 			const original = deepFreeze( {} );
 			const state = edits( original, {
@@ -1377,70 +1272,6 @@ describe( 'reducer', () => {
 				status: 'draft',
 				type: 'post',
 			} );
-		} );
-
-		test( 'should apply pending restore status on restore actions', () => {
-			const original = allSitesQueries( undefined, {
-				type: POSTS_REQUEST_SUCCESS,
-				siteId: null,
-				query: { status: 'trash' },
-				found: 1,
-				posts: [
-					{
-						ID: 841,
-						site_ID: 2916284,
-						global_ID: '48b6010b559efe6a77a429773e0cbf12',
-						title: 'Trashed',
-						status: 'trash',
-						type: 'post',
-					},
-				],
-			} );
-
-			const state = allSitesQueries( original, {
-				type: POST_RESTORE,
-				siteId: 2916284,
-				postId: 841,
-			} );
-
-			expect( state.getItem( '48b6010b559efe6a77a429773e0cbf12' ).status ).toEqual(
-				'__RESTORE_PENDING'
-			);
-			expect( state.getItems( { status: 'trash' } ) ).toHaveLength( 0 );
-		} );
-
-		test( 'should apply pending trash status on restore failure actions', () => {
-			let original = allSitesQueries( undefined, {
-				type: POSTS_REQUEST_SUCCESS,
-				siteId: null,
-				query: { status: 'trash' },
-				found: 1,
-				posts: [
-					{
-						ID: 841,
-						site_ID: 2916284,
-						global_ID: '48b6010b559efe6a77a429773e0cbf12',
-						title: 'Trashed',
-						status: 'trash',
-						type: 'post',
-					},
-				],
-			} );
-
-			original = allSitesQueries( original, {
-				type: POST_RESTORE,
-				siteId: 2916284,
-				postId: 841,
-			} );
-
-			const state = allSitesQueries( original, {
-				type: POST_RESTORE_FAILURE,
-				siteId: 2916284,
-				postId: 841,
-			} );
-
-			expect( state.getItem( '48b6010b559efe6a77a429773e0cbf12' ).status ).toEqual( 'trash' );
-			expect( state.getItems( { status: 'trash' } ) ).toHaveLength( 1 );
 		} );
 
 		test( 'should persist state', () => {

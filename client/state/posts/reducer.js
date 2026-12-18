@@ -9,9 +9,6 @@ import {
 	POST_REQUEST,
 	POST_REQUEST_SUCCESS,
 	POST_REQUEST_FAILURE,
-	POST_RESTORE,
-	POST_RESTORE_FAILURE,
-	POST_SAVE_SUCCESS,
 	POSTS_RECEIVE,
 	POSTS_REQUEST,
 	POSTS_REQUEST_SUCCESS,
@@ -151,18 +148,6 @@ const queriesReducer = ( state = {}, action ) => {
 				state
 			);
 		}
-		case POST_RESTORE: {
-			const { siteId, postId } = action;
-			return withQueryManager( state, siteId, ( m ) =>
-				m.receive( { ID: postId, status: '__RESTORE_PENDING' }, { patch: true } )
-			);
-		}
-		case POST_RESTORE_FAILURE: {
-			const { siteId, postId } = action;
-			return withQueryManager( state, siteId, ( m ) =>
-				m.receive( { ID: postId, status: 'trash' }, { patch: true } )
-			);
-		}
 	}
 
 	return state;
@@ -176,15 +161,6 @@ export const queries = withSchemaValidation(
 			mapValues( persisted, ( { data, options } ) => new PostQueryManager( data, options ) ),
 	} )
 );
-
-function findItemKey( state, siteId, postId ) {
-	return (
-		Object.keys( state.data.items ?? {} ).find( ( key ) => {
-			const post = state.data.items[ key ];
-			return post.site_ID === siteId && post.ID === postId;
-		} ) || null
-	);
-}
 
 /**
  * Returns the updated post query state for queries of all sites at once after
@@ -211,16 +187,6 @@ const allSitesQueriesReducer = (
 		case POSTS_RECEIVE: {
 			const { posts } = action;
 			return state.receive( posts );
-		}
-		case POST_RESTORE: {
-			const { siteId, postId } = action;
-			const globalId = findItemKey( state, siteId, postId );
-			return state.receive( { global_ID: globalId, status: '__RESTORE_PENDING' }, { patch: true } );
-		}
-		case POST_RESTORE_FAILURE: {
-			const { siteId, postId } = action;
-			const globalId = findItemKey( state, siteId, postId );
-			return state.receive( { global_ID: globalId, status: 'trash' }, { patch: true } );
 		}
 	}
 
@@ -325,28 +291,6 @@ export function edits( state = {}, action ) {
 			return Object.assign( {}, state, {
 				[ action.siteId ]: omit( state[ action.siteId ], action.postId || '' ),
 			} );
-
-		case POST_SAVE_SUCCESS: {
-			const siteId = action.siteId;
-			const postId = action.postId || '';
-
-			// if new post (edited with a transient postId of '') has been just saved and assigned
-			// a real numeric ID, rewrite the state key with the new postId.
-			if ( postId === '' && action.savedPost && state[ siteId ] ) {
-				const newPostId = action.savedPost.ID;
-				state = {
-					...state,
-					[ siteId ]: Object.fromEntries(
-						Object.entries( state[ siteId ] ).map( ( [ key, value ] ) => [
-							key === '' ? newPostId : key,
-							value,
-						] )
-					),
-				};
-			}
-
-			return state;
-		}
 	}
 
 	return state;
