@@ -68,7 +68,9 @@ import { getSelectedSiteId } from 'calypso/state/ui/selectors';
 function getPlanSlugForThemes( state, siteId, minimumPlan ) {
 	const currentPlanSlug = getSitePlanSlug( state, siteId );
 	const requiredTerm = getPlan( currentPlanSlug )?.term || TERM_ANNUALLY;
-	return findFirstSimilarPlanKey( minimumPlan, { term: requiredTerm } );
+	// Lower plans than eCommerce aren't a valid upgrade path from the eCommerce free trial.
+	const planSlug = currentPlanSlug === PLAN_ECOMMERCE_TRIAL_MONTHLY ? PLAN_ECOMMERCE : minimumPlan;
+	return findFirstSimilarPlanKey( planSlug, { term: requiredTerm } );
 }
 
 function getAllThemeOptions( { translate, isFSEActive } ) {
@@ -220,14 +222,7 @@ function getAllThemeOptions( { translate, isFSEActive } ) {
 				} )
 			);
 
-			const currentPlanSlug = getSitePlanSlug( state, siteId );
-			const isEcommerceTrialMonthly = currentPlanSlug === PLAN_ECOMMERCE_TRIAL_MONTHLY;
-
-			const planSlug = getPlanSlugForThemes(
-				state,
-				siteId,
-				isEcommerceTrialMonthly ? PLAN_ECOMMERCE : PLAN_BUSINESS
-			);
+			const planSlug = getPlanSlugForThemes( state, siteId, PLAN_BUSINESS );
 
 			return `/checkout/${ slug }/${ planSlug }?redirect_to=${ redirectTo }`;
 		},
