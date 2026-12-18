@@ -1,12 +1,10 @@
-/* eslint-disable jsdoc/no-undefined-types */
-
 import getEmbedMetadata from 'calypso/lib/get-video-id';
 import { READER_CONTENT_WIDTH } from 'calypso/reader/data/post/sizes';
 import { iframeIsAllowed, maxWidthPhotonishURL, deduceImageWidthAndHeight } from './utils';
 
 /**
  * Checks whether or not an image is a tracking pixel
- * @param {Node} image - DOM node for an img
+ * @param {HTMLImageElement} image - DOM node for an img
  * @returns {boolean} isTrackingPixel - returns true if image is probably a tracking pixel
  */
 function isTrackingPixel( image ) {
@@ -20,7 +18,7 @@ function isTrackingPixel( image ) {
 
 /**
  * Returns true if image should be considered
- * @param {Node} image - DOM node for an image
+ * @param {HTMLImageElement} image - DOM node for an image
  * @returns {boolean} true/false depending on if it should be included as a potential featured image
  */
 function isCandidateForContentImage( image ) {
@@ -41,8 +39,8 @@ function isCandidateForContentImage( image ) {
 
 /**
  * Detects and returns metadata if it should be considered as a content image
- * @param {image} image - the image
- * @returns {Object} metadata - regarding the image or null
+ * @param {HTMLImageElement} image - the image
+ * @returns {Object|false} metadata - regarding the image or false
  */
 const detectImage = ( image ) => {
 	if ( isCandidateForContentImage( image ) ) {
@@ -61,8 +59,8 @@ const detectImage = ( image ) => {
 
 /**
  *  For an iframe we know how to process, return a string for an autoplaying iframe
- * @param {Node} iframe - DOM node for an iframe
- * @returns {string} html src for an iframe that autoplays if from a source we understand.  else null;
+ * @param {HTMLIFrameElement} iframe - DOM node for an iframe
+ * @returns {string|null} html src for an iframe that autoplays if from a source we understand.  else null;
  */
 const getAutoplayIframe = ( iframe ) => {
 	const KNOWN_SERVICES = [ 'youtube', 'vimeo', 'videopress', 'pocketcasts' ];
@@ -115,8 +113,8 @@ const getEmbedType = ( iframe ) => {
 
 /**
  * Detects and returns metadata if it should be considered as a content iframe
- * @param {Node} iframe - a DOM node for an iframe
- * @returns {metadata} metadata - metadata for an embed
+ * @param {HTMLIFrameElement} iframe - a DOM node for an iframe
+ * @returns {Object|false} metadata - metadata for an embed, or false if the iframe is not allowed
  */
 const detectEmbed = ( iframe ) => {
 	if ( ! iframeIsAllowed( iframe ) ) {
@@ -141,9 +139,9 @@ const detectEmbed = ( iframe ) => {
 
 /**
  * Adds an ordered list of all of the content_media to the post
- * @param {post} post - the post object to add content_media to
- * @param {dom} dom - the dom of the post to scan for media
- * @returns {PostMetadata} post - the post object mutated to also have content_media
+ * @param {Object} post - the post object to add content_media to
+ * @param {Element} dom - the dom of the post to scan for media
+ * @returns {Object} post - the post object mutated to also have content_media
  */
 export default function detectMedia( post, dom ) {
 	const imageSelector = 'img[src]';
