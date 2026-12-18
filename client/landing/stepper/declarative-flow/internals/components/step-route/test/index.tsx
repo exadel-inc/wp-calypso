@@ -6,13 +6,14 @@
 import { browserLocation } from '@automattic/calypso-url';
 import { waitFor } from '@testing-library/react';
 import { addQueryArgs } from '@wordpress/url';
-import React, { FC, Suspense, type JSX } from 'react';
+import React, { FC, Suspense, useEffect, type JSX } from 'react';
 import { MemoryRouter } from 'react-router';
 import { type Mock, vi } from 'vitest';
 import recordStepComplete from 'calypso/landing/stepper/declarative-flow/internals/analytics/record-step-complete';
 import recordStepStart from 'calypso/landing/stepper/declarative-flow/internals/analytics/record-step-start';
 import { useIntent } from 'calypso/landing/stepper/hooks/use-intent';
 import { recordPageView } from 'calypso/lib/analytics/page-view';
+import { tracksEvents } from 'calypso/lib/analytics/tracks';
 import {
 	getSignupCompleteFlowName,
 	getSignupCompleteStepNameAndClear,
@@ -184,6 +185,66 @@ describe( 'StepRoute', () => {
 			expect( recordStepStart ).toHaveBeenCalledWith( 'some-flow', 'some-step-slug', {
 				intent: 'build',
 				is_in_hosting_flow: false,
+			} );
+		} );
+
+		it( 'records recordStepStart before a step that submits on mount', () => {
+			const submit = vi.fn();
+			const SubmitsOnMount: FC< StepProps > = () => {
+				useEffect( () => submit(), [] );
+				return <div>Step Content</div>;
+			};
+
+			render( {
+				step: regularStep,
+				renderStep: ( step ) => (
+					<SubmitsOnMount
+						navigation={ {} as NavigationControls }
+						flow={ fakeFlow.name }
+						stepName={ step.slug }
+						data={ {} }
+					/>
+				),
+			} );
+
+			expect( ( recordStepStart as Mock ).mock.invocationCallOrder[ 0 ] ).toBeLessThan(
+				submit.mock.invocationCallOrder[ 0 ]
+			);
+		} );
+
+		describe( 'when the page is hidden', () => {
+			const hidePage = () =>
+				window.dispatchEvent( new PageTransitionEvent( 'pagehide', { persisted: false } ) );
+			const submitStep = ( step = 'some-step-slug' ) =>
+				tracksEvents.emit( 'record-event', 'calypso_signup_actions_submit_step', {
+					flow: 'some-flow',
+					step,
+				} );
+
+			it( 'records step-complete once, with a beacon, after the step submitted', () => {
+				( getSignupCompleteFlowName as Mock ).mockReturnValue( undefined );
+				( getSignupCompleteStepNameAndClear as Mock ).mockReturnValue( undefined );
+				const { unmount } = render( { step: regularStep } );
+
+				submitStep();
+				hidePage();
+				unmount();
+
+				expect( recordStepComplete ).toHaveBeenCalledTimes( 1 );
+				expect( recordStepComplete ).toHaveBeenCalledWith( {
+					step: 'some-step-slug',
+					flow: 'some-flow',
+					optionalProps: { intent: 'build', use_beacon: true },
+				} );
+			} );
+
+			it( 'does not record step-complete when the step did not submit', () => {
+				render( { step: regularStep } );
+
+				submitStep( 'another-step' );
+				hidePage();
+
+				expect( recordStepComplete ).not.toHaveBeenCalled();
 			} );
 		} );
 
