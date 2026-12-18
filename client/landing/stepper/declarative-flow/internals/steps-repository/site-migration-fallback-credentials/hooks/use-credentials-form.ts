@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useQuery } from 'calypso/landing/stepper/hooks/use-query';
+import { useSiteIdParam } from 'calypso/landing/stepper/hooks/use-site-id-param';
 import { useSiteSlugParam } from 'calypso/landing/stepper/hooks/use-site-slug-param';
 import { recordTracksEvent } from 'calypso/lib/analytics/tracks';
 import { useRequestAutomatedMigration } from '../../site-migration-credentials/hooks/use-request-automated-migration';
@@ -8,6 +9,7 @@ import { CredentialsFormData } from '../../site-migration-credentials/types';
 import { useFormErrorMapping } from './use-form-error-mapping';
 
 export const useFallbackCredentialsForm = ( onSubmit: ( from?: string ) => void ) => {
+	const siteId = useSiteIdParam();
 	const siteSlug = useSiteSlugParam();
 	const importSiteQueryParam = useQuery().get( 'from' ) || '';
 	const [ isBusy, setIsBusy ] = useState( false );
@@ -17,7 +19,7 @@ export const useFallbackCredentialsForm = ( onSubmit: ( from?: string ) => void 
 		error,
 		variables,
 		reset,
-	} = useRequestAutomatedMigration( siteSlug );
+	} = useRequestAutomatedMigration( siteId, siteSlug );
 
 	const serverSideError = useFormErrorMapping( error, variables );
 

@@ -7,7 +7,10 @@ interface AutomatedMigrationAPIResponse {
 	success: boolean;
 }
 
-export const useRequestAutomatedMigration = ( siteSlug?: string | null ) => {
+export const useRequestAutomatedMigration = (
+	siteId?: number | string | null,
+	siteSlug?: string | null
+) => {
 	const locale = useLocale();
 	return useMutation< AutomatedMigrationAPIResponse, ApiError, CredentialsFormData >( {
 		mutationFn: ( {
@@ -19,12 +22,12 @@ export const useRequestAutomatedMigration = ( siteSlug?: string | null ) => {
 			backupFileLocation,
 			bypassVerification,
 		} ) => {
-			if ( ! siteSlug ) {
-				throw new Error( 'Site slug is required' );
+			if ( ! siteId || ! siteSlug ) {
+				throw new Error( 'Site ID and slug are required' );
 			}
 
 			return shareSiteMigrationAccess(
-				siteSlug,
+				siteId,
 				siteSlug,
 				locale,
 				migrationType === 'credentials'

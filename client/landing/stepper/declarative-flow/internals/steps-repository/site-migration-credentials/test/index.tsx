@@ -9,6 +9,7 @@ import nock from 'nock';
 import React from 'react';
 import { type Mock, vi } from 'vitest';
 import { MigrationStatus } from 'calypso/data/site-migration/landing/types';
+import { useSiteIdParam } from 'calypso/landing/stepper/hooks/use-site-id-param';
 import { useSiteSlugParam } from 'calypso/landing/stepper/hooks/use-site-slug-param';
 import wp from 'calypso/lib/wp';
 import SiteMigrationCredentials from '..';
@@ -32,8 +33,10 @@ vi.mock( 'calypso/lib/wp', () =>
 	} )
 );
 vi.mock( 'calypso/landing/stepper/hooks/use-site-slug-param' );
+vi.mock( 'calypso/landing/stepper/hooks/use-site-id-param' );
 
 ( useSiteSlugParam as Mock ).mockImplementation( () => 'site-url.wordpress.com' );
+( useSiteIdParam as Mock ).mockImplementation( () => '123' );
 
 const render = ( props?: Partial< StepProps >, renderOptions?: RenderStepOptions ) => {
 	const combinedProps = { ...mockStepProps( props ) };
@@ -128,7 +131,7 @@ describe( 'SiteMigrationCredentials', () => {
 		//TODO: Ideally we should use nock to mock the request, but it is not working with the current implementation due to wpcomRequest usage that is well captured by nock.
 		expect( wp.req.post ).toHaveBeenCalledWith(
 			{
-				path: '/sites/site-url.wordpress.com/automated-migration?_locale=en',
+				path: '/sites/123/automated-migration?_locale=en',
 				apiNamespace: 'wpcom/v2',
 			},
 			{},
