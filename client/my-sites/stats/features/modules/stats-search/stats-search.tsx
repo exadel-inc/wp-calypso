@@ -5,11 +5,13 @@ import React from 'react';
 import QuerySiteStats from 'calypso/components/data/query-site-stats';
 import InlineSupportLink from 'calypso/components/inline-support-link';
 import StatsInfoArea from 'calypso/my-sites/stats/features/modules/shared/stats-info-area';
+import ErrorPanel from 'calypso/my-sites/stats/stats-error';
 import { useSelector } from 'calypso/state';
 import { isJetpackSite } from 'calypso/state/sites/selectors';
 import {
 	isRequestingSiteStatsForQuery,
 	getSiteStatsNormalizedData,
+	hasSiteStatsQueryFailed,
 } from 'calypso/state/stats/lists/selectors';
 import { getSelectedSiteId } from 'calypso/state/ui/selectors';
 import EmptyModuleCard from '../../../components/empty-module-card/empty-module-card';
@@ -40,6 +42,10 @@ const StatSearch: React.FC< StatsDefaultModuleProps > = ( {
 		: 'stats-search-terms';
 
 	const shouldGateStatsModule = useShouldGateStats( statType );
+
+	const hasError = useSelector( ( state: StatsStateProps ) =>
+		hasSiteStatsQueryFailed( state, siteId, statType, query )
+	);
 
 	const isRequestingData = useSelector( ( state: StatsStateProps ) =>
 		isRequestingSiteStatsForQuery( state, siteId, statType, query )
@@ -97,21 +103,25 @@ const StatSearch: React.FC< StatsDefaultModuleProps > = ( {
 					title={ translate( 'Search' ) }
 					isEmpty
 					emptyMessage={
-						<EmptyModuleCard
-							icon={ search }
-							description={ translate(
-								'Learn about {{link}}popular terms{{/link}} visitors use to find your site content on search engines.',
-								{
-									comment: '{{link}} links to support documentation.',
-									components: {
-										link: (
-											<InlineSupportLink supportContext={ supportContext } showIcon={ false } />
-										),
-									},
-									context: 'Stats: Info box label when the Search module is empty',
-								}
-							) }
-						/>
+						hasError ? (
+							<ErrorPanel />
+						) : (
+							<EmptyModuleCard
+								icon={ search }
+								description={ translate(
+									'Learn about {{link}}popular terms{{/link}} visitors use to find your site content on search engines.',
+									{
+										comment: '{{link}} links to support documentation.',
+										components: {
+											link: (
+												<InlineSupportLink supportContext={ supportContext } showIcon={ false } />
+											),
+										},
+										context: 'Stats: Info box label when the Search module is empty',
+									}
+								) }
+							/>
+						)
 					}
 					footerAction={
 						summaryUrl

@@ -8,11 +8,13 @@ import EmptyModuleCard from 'calypso/my-sites/stats/components/empty-module-card
 import StatsCardSkeleton from 'calypso/my-sites/stats/features/modules/shared/stats-card-skeleton';
 import StatsInfoArea from 'calypso/my-sites/stats/features/modules/shared/stats-info-area';
 import { useShouldGateStats } from 'calypso/my-sites/stats/hooks/use-should-gate-stats';
+import ErrorPanel from 'calypso/my-sites/stats/stats-error';
 import StatsModule from 'calypso/my-sites/stats/stats-module';
 import { useSelector } from 'calypso/state';
 import {
 	isRequestingSiteStatsForQuery,
 	getSiteStatsNormalizedData,
+	hasSiteStatsQueryFailed,
 } from 'calypso/state/stats/lists/selectors';
 import { getSelectedSiteId } from 'calypso/state/ui/selectors';
 import type {
@@ -35,6 +37,10 @@ const StatsDownloads: React.FC< StatsDefaultModuleProps > = ( {
 
 	// Use StatsModule to display paywall upsell.
 	const shouldGateStatsModule = useShouldGateStats( statType );
+
+	const hasError = useSelector( ( state: StatsStateProps ) =>
+		hasSiteStatsQueryFailed( state, siteId, statType, query )
+	);
 
 	const isRequestingData = useSelector( ( state: StatsStateProps ) =>
 		isRequestingSiteStatsForQuery( state, siteId, statType, query )
@@ -91,19 +97,25 @@ const StatsDownloads: React.FC< StatsDefaultModuleProps > = ( {
 					title={ moduleStrings.title }
 					isEmpty
 					emptyMessage={
-						<EmptyModuleCard
-							icon={ download }
-							description={ translate(
-								'Your most {{link}}downloaded files{{/link}} will display here.',
-								{
-									comment: '{{link}} links to support documentation.',
-									components: {
-										link: <InlineSupportLink supportContext="stats-downloads" showIcon={ false } />,
-									},
-									context: 'Stats: Info box label when the file downloads module is empty',
-								}
-							) }
-						/>
+						hasError ? (
+							<ErrorPanel />
+						) : (
+							<EmptyModuleCard
+								icon={ download }
+								description={ translate(
+									'Your most {{link}}downloaded files{{/link}} will display here.',
+									{
+										comment: '{{link}} links to support documentation.',
+										components: {
+											link: (
+												<InlineSupportLink supportContext="stats-downloads" showIcon={ false } />
+											),
+										},
+										context: 'Stats: Info box label when the file downloads module is empty',
+									}
+								) }
+							/>
+						)
 					}
 					footerAction={
 						summaryUrl

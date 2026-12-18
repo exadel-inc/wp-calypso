@@ -6,10 +6,12 @@ import QuerySiteStats from 'calypso/components/data/query-site-stats';
 import InlineSupportLink from 'calypso/components/inline-support-link';
 import StatsInfoArea from 'calypso/my-sites/stats/features/modules/shared/stats-info-area';
 import { useShouldGateStats } from 'calypso/my-sites/stats/hooks/use-should-gate-stats';
+import ErrorPanel from 'calypso/my-sites/stats/stats-error';
 import { isJetpackSite } from 'calypso/state/sites/selectors';
 import {
 	isRequestingSiteStatsForQuery,
 	getSiteStatsNormalizedData,
+	hasSiteStatsQueryFailed,
 } from 'calypso/state/stats/lists/selectors';
 import { getSelectedSiteId } from 'calypso/state/ui/selectors';
 import EmptyModuleCard from '../../../components/empty-module-card/empty-module-card';
@@ -39,6 +41,10 @@ const StatsReferrers: React.FC< StatsDefaultModuleProps > = ( {
 
 	// Use StatsModule to display paywall upsell.
 	const shouldGateStatsModule = useShouldGateStats( statType );
+
+	const hasError = useSelector( ( state: StatsStateProps ) =>
+		hasSiteStatsQueryFailed( state, siteId, statType, query )
+	);
 
 	const isRequestingData = useSelector( ( state: StatsStateProps ) =>
 		isRequestingSiteStatsForQuery( state, siteId, statType, query )
@@ -114,22 +120,26 @@ const StatsReferrers: React.FC< StatsDefaultModuleProps > = ( {
 					title={ moduleStrings.title }
 					isEmpty
 					emptyMessage={
-						<EmptyModuleCard
-							icon={ megaphone }
-							description={ translate(
-								"We'll show you which websites are {{link}}referring visitors{{/link}} to your site so you can discover where your audience comes from. Start sharing!",
-								{
-									comment: '{{link}} links to support documentation.',
-									components: {
-										link: (
-											<InlineSupportLink supportContext={ supportContext } showIcon={ false } />
-										),
-									},
-									context: 'Stats: Info box label when the Referrers module is empty',
-								}
-							) }
-							cards={ <StatsEmptyActionSocial from="module_referrers" /> }
-						/>
+						hasError ? (
+							<ErrorPanel />
+						) : (
+							<EmptyModuleCard
+								icon={ megaphone }
+								description={ translate(
+									"We'll show you which websites are {{link}}referring visitors{{/link}} to your site so you can discover where your audience comes from. Start sharing!",
+									{
+										comment: '{{link}} links to support documentation.',
+										components: {
+											link: (
+												<InlineSupportLink supportContext={ supportContext } showIcon={ false } />
+											),
+										},
+										context: 'Stats: Info box label when the Referrers module is empty',
+									}
+								) }
+								cards={ <StatsEmptyActionSocial from="module_referrers" /> }
+							/>
+						)
 					}
 					footerAction={
 						summaryUrl

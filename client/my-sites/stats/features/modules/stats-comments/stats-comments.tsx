@@ -9,12 +9,14 @@ import { STAT_TYPE_COMMENTS } from 'calypso/my-sites/stats/constants';
 import StatsInfoArea from 'calypso/my-sites/stats/features/modules/shared/stats-info-area';
 import { useShouldGateStats } from 'calypso/my-sites/stats/hooks/use-should-gate-stats';
 import StatsCardUpsell from 'calypso/my-sites/stats/stats-card-upsell';
+import ErrorPanel from 'calypso/my-sites/stats/stats-error';
 import StatsListCard from 'calypso/my-sites/stats/stats-list/stats-list-card';
 import { useSelector } from 'calypso/state';
 import { isJetpackSite } from 'calypso/state/sites/selectors';
 import {
 	isRequestingSiteStatsForQuery,
 	getSiteStatsNormalizedData,
+	hasSiteStatsQueryFailed,
 } from 'calypso/state/stats/lists/selectors';
 import { getSelectedSiteId } from 'calypso/state/ui/selectors';
 import EmptyModuleCard from '../../../components/empty-module-card/empty-module-card';
@@ -70,6 +72,10 @@ const StatsComments: React.FC< StatsDefaultModuleProps > = ( { className } ) => 
 
 	// Use StatsModule to display paywall upsell.
 	const shouldGateStatsModule = useShouldGateStats( statType );
+
+	const hasError = useSelector( ( state: StatsStateProps ) =>
+		hasSiteStatsQueryFailed( state, siteId, statType, {} )
+	);
 
 	const isRequestingData = useSelector( ( state: StatsStateProps ) =>
 		isRequestingSiteStatsForQuery( state, siteId, statType, {} )
@@ -168,21 +174,25 @@ const StatsComments: React.FC< StatsDefaultModuleProps > = ( { className } ) => 
 					title={ moduleTitle }
 					isEmpty
 					emptyMessage={
-						<EmptyModuleCard
-							icon={ comment }
-							description={ translate(
-								'Learn about the {{link}}comments{{/link}} your site receives by authors, posts, and pages.',
-								{
-									comment: '{{link}} links to support documentation.',
-									components: {
-										link: (
-											<InlineSupportLink supportContext={ supportContext } showIcon={ false } />
-										),
-									},
-									context: 'Stats: Info box label when the Comments module is empty',
-								}
-							) }
-						/>
+						hasError ? (
+							<ErrorPanel />
+						) : (
+							<EmptyModuleCard
+								icon={ comment }
+								description={ translate(
+									'Learn about the {{link}}comments{{/link}} your site receives by authors, posts, and pages.',
+									{
+										comment: '{{link}} links to support documentation.',
+										components: {
+											link: (
+												<InlineSupportLink supportContext={ supportContext } showIcon={ false } />
+											),
+										},
+										context: 'Stats: Info box label when the Comments module is empty',
+									}
+								) }
+							/>
+						)
 					}
 				/>
 			) }
