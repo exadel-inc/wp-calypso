@@ -4,7 +4,7 @@ import { makeLayout, ssrSetupLocale } from 'calypso/controller';
 import { setEnglishCanonicalUrl } from 'calypso/controller/localized-links';
 import { setupPreferences } from 'calypso/controller/preferences';
 import { overrideSanitizeSectionRoot } from 'calypso/lib/plugins/sanitize-section-content';
-import { browsePlugins, browsePluginsOrPlugin } from './controller';
+import { browsePlugins, browsePluginsOrPlugin, redirectSearchToQuery } from './controller';
 import {
 	fetchPlugins,
 	fetchCategoryPlugins,
@@ -46,6 +46,8 @@ export default function ( router ) {
 		browsePlugins,
 		makeLayout
 	);
+
+	router( `/${ langParam }/plugins/search/:keyword`, redirectSearchToQuery );
 
 	router(
 		`/${ langParam }/plugins/:plugin`,

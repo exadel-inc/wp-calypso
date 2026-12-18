@@ -25,6 +25,7 @@ import {
 	maybeRedirectLoggedOut,
 	redirectStagingSites,
 	renderPluginsSidebar,
+	redirectSearchToQuery,
 } from './controller';
 import { maybeShowUpgradeSuccessNotice, plans, upload } from './controller-logged-in';
 
@@ -198,6 +199,8 @@ export default function ( router ) {
 		makeLayout,
 		clientRender
 	);
+
+	router( `/${ langParam }/plugins/search/:keyword`, redirectSearchToQuery );
 
 	// This rule needs to preceed the one below, to work
 	// when the site_id parameter is omitted.

@@ -227,6 +227,19 @@ export function browsePluginsOrPlugin( context, next ) {
 	plugin( context, next );
 }
 
+// wordpress.org links plugin searches as /plugins/search/:keyword, where `+` stands for a space.
+export function redirectSearchToQuery( context ) {
+	const { lang, keyword } = context.params;
+	const query = new URLSearchParams( { s: keyword.replace( /\+/g, ' ' ) } );
+	const url = `${ lang ? `/${ lang }` : '' }/plugins?${ query }`;
+
+	if ( context.isServerSide ) {
+		return context.res.redirect( 301, url );
+	}
+
+	page.redirect( url );
+}
+
 export function browsePlugins( context, next ) {
 	renderPluginsBrowser( context );
 	next();
