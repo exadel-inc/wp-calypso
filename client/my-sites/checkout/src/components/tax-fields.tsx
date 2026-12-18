@@ -92,18 +92,27 @@ export default function TaxFields( {
 	const fields: ReactElement[] = [
 		<CountrySelectMenu
 			onChange={ ( event: ChangeEvent< HTMLSelectElement > ) => {
+				const newCountryCode = event.target.value;
 				onChange(
 					updateOnChangePayload(
 						{
-							countryCode: { value: event.target.value, errors: [], isTouched: true },
-							postalCode: updatePostalCodeForCountry( postalCode, countryCode, countriesList ),
+							countryCode: { value: newCountryCode, errors: [], isTouched: true },
+							postalCode: updatePostalCodeForCountry(
+								postalCode,
+								{ value: newCountryCode, errors: [], isTouched: true },
+								countriesList
+							),
 							city,
 							state,
 							organization,
 							address: address1,
 						},
-						arePostalCodesSupported,
-						taxRequirements
+						countriesList.length && newCountryCode
+							? getCountryPostalCodeSupport( countriesList, newCountryCode )
+							: false,
+						countriesList.length && newCountryCode
+							? getCountryTaxRequirements( countriesList, newCountryCode )
+							: {}
 					)
 				);
 			} }
