@@ -139,6 +139,17 @@ describe( 'route', function () {
 					route.getSiteFragment( '/me/purchases/2916284/12345678/payment/edit/87654321' )
 				).toEqual( 2916284 );
 			} );
+			test( 'should not confuse the purchase ID with the site on subscription paths', function () {
+				expect(
+					route.getSiteFragment( '/purchases/subscriptions/example.wordpress.com/12345678' )
+				).toEqual( 'example.wordpress.com' );
+				expect(
+					route.getSiteFragment( '/purchases/subscriptions/example.wordpress.com/12345678/cancel' )
+				).toEqual( 'example.wordpress.com' );
+				expect(
+					route.getSiteFragment( '/purchases/subscriptions/2916284/12345678/cancel' )
+				).toEqual( 2916284 );
+			} );
 		} );
 		describe( 'for checkout paths', function () {
 			test( 'should return false for gift checkouts', function () {

@@ -43,6 +43,7 @@ export function getSiteFragment( path: URLString ): SiteSlug | SiteId | false {
 	// e.g. /me/purchases/example.wordpress.com/foo/bar
 	if (
 		0 === basePath.indexOf( '/me/purchases/' ) ||
+		0 === basePath.indexOf( '/purchases/subscriptions/' ) ||
 		0 === basePath.indexOf( '/checkout/thank-you/' )
 	) {
 		searchPositions = [ 3, pieces.length - 2, pieces.length - 1 ];
