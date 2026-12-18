@@ -5,11 +5,13 @@ import React from 'react';
 import QuerySiteStats from 'calypso/components/data/query-site-stats';
 import InlineSupportLink from 'calypso/components/inline-support-link';
 import StatsInfoArea from 'calypso/my-sites/stats/features/modules/shared/stats-info-area';
+import ErrorPanel from 'calypso/my-sites/stats/stats-error';
 import { useSelector } from 'calypso/state';
 import { isJetpackSite } from 'calypso/state/sites/selectors';
 import {
 	isRequestingSiteStatsForQuery,
 	getSiteStatsNormalizedData,
+	hasSiteStatsQueryFailed,
 } from 'calypso/state/stats/lists/selectors';
 import { getSelectedSiteId } from 'calypso/state/ui/selectors';
 import EmptyModuleCard from '../../../components/empty-module-card/empty-module-card';
@@ -39,6 +41,10 @@ const StatAuthors: React.FC< StatsDefaultModuleProps > = ( {
 
 	// Use StatsModule to display paywall upsell.
 	const shouldGateStatsModule = useShouldGateStats( statType );
+
+	const hasError = useSelector( ( state: StatsStateProps ) =>
+		hasSiteStatsQueryFailed( state, siteId, statType, query )
+	);
 
 	const isRequestingData = useSelector( ( state: StatsStateProps ) =>
 		isRequestingSiteStatsForQuery( state, siteId, statType, query )
@@ -99,21 +105,25 @@ const StatAuthors: React.FC< StatsDefaultModuleProps > = ( {
 					title={ translate( 'Authors' ) }
 					isEmpty
 					emptyMessage={
-						<EmptyModuleCard
-							icon={ blockPostAuthor }
-							description={ translate(
-								'Learn about your most {{link}}popular authors{{/link}} to better understand how they contribute to grow your site.',
-								{
-									comment: '{{link}} links to support documentation.',
-									components: {
-										link: (
-											<InlineSupportLink supportContext={ supportContext } showIcon={ false } />
-										),
-									},
-									context: 'Stats: Info box label when the Authors module is empty',
-								}
-							) }
-						/>
+						hasError ? (
+							<ErrorPanel />
+						) : (
+							<EmptyModuleCard
+								icon={ blockPostAuthor }
+								description={ translate(
+									'Learn about your most {{link}}popular authors{{/link}} to better understand how they contribute to grow your site.',
+									{
+										comment: '{{link}} links to support documentation.',
+										components: {
+											link: (
+												<InlineSupportLink supportContext={ supportContext } showIcon={ false } />
+											),
+										},
+										context: 'Stats: Info box label when the Authors module is empty',
+									}
+								) }
+							/>
+						)
 					}
 					footerAction={
 						summaryUrl

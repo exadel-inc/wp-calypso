@@ -7,11 +7,13 @@ import React from 'react';
 import QuerySiteStats from 'calypso/components/data/query-site-stats';
 import InlineSupportLink from 'calypso/components/inline-support-link';
 import StatsInfoArea from 'calypso/my-sites/stats/features/modules/shared/stats-info-area';
+import ErrorPanel from 'calypso/my-sites/stats/stats-error';
 import { useSelector } from 'calypso/state';
 import { isJetpackSite } from 'calypso/state/sites/selectors';
 import {
 	isRequestingSiteStatsForQuery,
 	getSiteStatsNormalizedData,
+	hasSiteStatsQueryFailed,
 } from 'calypso/state/stats/lists/selectors';
 import { getSelectedSiteId } from 'calypso/state/ui/selectors';
 import EmptyModuleCard from '../../../components/empty-module-card/empty-module-card';
@@ -47,6 +49,10 @@ const StatsEmails: React.FC< StatsDefaultModuleProps > = ( {
 	const supportContext = isSiteJetpackNotAtomic ? 'stats-emails-jetpack' : 'stats-emails';
 
 	const shouldGateStatsModule = useShouldGateStats( statType );
+
+	const hasError = useSelector( ( state: StatsStateProps ) =>
+		hasSiteStatsQueryFailed( state, siteId, statType, query )
+	);
 
 	const isRequestingData = useSelector( ( state: StatsStateProps ) =>
 		isRequestingSiteStatsForQuery( state, siteId, statType, query )
@@ -168,22 +174,26 @@ const StatsEmails: React.FC< StatsDefaultModuleProps > = ( {
 					title={ translate( 'Emails' ) }
 					isEmpty
 					emptyMessage={
-						<EmptyModuleCard
-							icon={ mail }
-							description={ translate(
-								'Your {{link}}latest emails sent{{/link}} will display here to better understand how they performed. Start sending!',
-								{
-									comment: '{{link}} links to support documentation.',
-									components: {
-										link: (
-											<InlineSupportLink supportContext={ supportContext } showIcon={ false } />
-										),
-									},
-									context: 'Stats: Info box label when the Emails module is empty',
-								}
-							) }
-							cards={ <StatsEmptyActionEmail from="module_emails" /> }
-						/>
+						hasError ? (
+							<ErrorPanel />
+						) : (
+							<EmptyModuleCard
+								icon={ mail }
+								description={ translate(
+									'Your {{link}}latest emails sent{{/link}} will display here to better understand how they performed. Start sending!',
+									{
+										comment: '{{link}} links to support documentation.',
+										components: {
+											link: (
+												<InlineSupportLink supportContext={ supportContext } showIcon={ false } />
+											),
+										},
+										context: 'Stats: Info box label when the Emails module is empty',
+									}
+								) }
+								cards={ <StatsEmptyActionEmail from="module_emails" /> }
+							/>
+						)
 					}
 					footerAction={
 						summaryUrl

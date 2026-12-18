@@ -4,11 +4,13 @@ import React from 'react';
 import QuerySiteStats from 'calypso/components/data/query-site-stats';
 import InlineSupportLink from 'calypso/components/inline-support-link';
 import StatsInfoArea from 'calypso/my-sites/stats/features/modules/shared/stats-info-area';
+import ErrorPanel from 'calypso/my-sites/stats/stats-error';
 import { useSelector } from 'calypso/state';
 import { isJetpackSite } from 'calypso/state/sites/selectors';
 import {
 	isRequestingSiteStatsForQuery,
 	getSiteStatsNormalizedData,
+	hasSiteStatsQueryFailed,
 } from 'calypso/state/stats/lists/selectors';
 import { getSelectedSiteId } from 'calypso/state/ui/selectors';
 import { useShouldGateStats } from '../../../hooks/use-should-gate-stats';
@@ -35,6 +37,10 @@ const StatsVideos: React.FC< StatsDefaultModuleProps > = ( {
 	const supportContext = isSiteJetpackNotAtomic ? 'stats-videos-jetpack' : 'stats-videos';
 
 	const shouldGateStatsModule = useShouldGateStats( statType );
+
+	const hasError = useSelector( ( state: StatsStateProps ) =>
+		hasSiteStatsQueryFailed( state, siteId, statType, query )
+	);
 
 	const isRequestingData = useSelector( ( state: StatsStateProps ) =>
 		isRequestingSiteStatsForQuery( state, siteId, statType, query )
@@ -90,7 +96,7 @@ const StatsVideos: React.FC< StatsDefaultModuleProps > = ( {
 					className={ className }
 					title={ translate( 'Videos' ) }
 					isEmpty
-					emptyMessage={ <EmptyModuleCardVideo /> }
+					emptyMessage={ hasError ? <ErrorPanel /> : <EmptyModuleCardVideo /> }
 					footerAction={
 						summaryUrl
 							? {

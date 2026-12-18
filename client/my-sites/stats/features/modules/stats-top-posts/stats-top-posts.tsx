@@ -7,12 +7,14 @@ import { useSelector } from 'react-redux';
 import QuerySiteStats from 'calypso/components/data/query-site-stats';
 import InlineSupportLink from 'calypso/components/inline-support-link';
 import StatsInfoArea from 'calypso/my-sites/stats/features/modules/shared/stats-info-area';
+import ErrorPanel from 'calypso/my-sites/stats/stats-error';
 import { trackStatsAnalyticsEvent } from 'calypso/my-sites/stats/utils';
 import { isJetpackSite } from 'calypso/state/sites/selectors';
 import getEnvStatsFeatureSupportChecks from 'calypso/state/sites/selectors/get-env-stats-feature-supports';
 import {
 	isRequestingSiteStatsForQuery,
 	getSiteStatsNormalizedData,
+	hasSiteStatsQueryFailed,
 } from 'calypso/state/stats/lists/selectors';
 import { getSelectedSiteId } from 'calypso/state/ui/selectors';
 import EmptyModuleCard from '../../../components/empty-module-card/empty-module-card';
@@ -86,6 +88,10 @@ const StatsTopPosts: React.FC< StatsModulePostsProps > = ( {
 	useEffect( () => {
 		setLocalStatType( null );
 	}, [ query ] );
+
+	const hasError = useSelector( ( state: StatsStateProps ) =>
+		hasSiteStatsQueryFailed( state, siteId, mainStatType, query )
+	);
 
 	const isRequestingTopPostsData = useSelector( ( state: StatsStateProps ) =>
 		isRequestingSiteStatsForQuery( state, siteId, mainStatType, query )
@@ -264,31 +270,35 @@ const StatsTopPosts: React.FC< StatsModulePostsProps > = ( {
 					title={ moduleStrings.title }
 					isEmpty
 					emptyMessage={
-						<EmptyModuleCard
-							icon={ postList }
-							description={ translate(
-								'Your top {{link}}posts and pages{{/link}} will display here to learn what content resonates the most. Start creating and sharing!',
-								{
-									comment: '{{link}} links to support documentation.',
-									components: {
-										link: (
-											<InlineSupportLink
-												supportContext={ supportContext }
-												showIcon={ false }
-												noWrap={ false }
-											/>
-										),
-									},
-									context: 'Stats: Info box label when the Posts & Pages module is empty',
+						hasError ? (
+							<ErrorPanel />
+						) : (
+							<EmptyModuleCard
+								icon={ postList }
+								description={ translate(
+									'Your top {{link}}posts and pages{{/link}} will display here to learn what content resonates the most. Start creating and sharing!',
+									{
+										comment: '{{link}} links to support documentation.',
+										components: {
+											link: (
+												<InlineSupportLink
+													supportContext={ supportContext }
+													showIcon={ false }
+													noWrap={ false }
+												/>
+											),
+										},
+										context: 'Stats: Info box label when the Posts & Pages module is empty',
+									}
+								) }
+								cards={
+									<>
+										<StatsEmptyActionAI from="module_top_posts" />
+										<StatsEmptyActionSocial from="module_top_posts" />
+									</>
 								}
-							) }
-							cards={
-								<>
-									<StatsEmptyActionAI from="module_top_posts" />
-									<StatsEmptyActionSocial from="module_top_posts" />
-								</>
-							}
-						/>
+							/>
+						)
 					}
 					footerAction={
 						summaryUrl

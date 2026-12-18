@@ -6,11 +6,13 @@ import QuerySiteStats from 'calypso/components/data/query-site-stats';
 import InlineSupportLink from 'calypso/components/inline-support-link';
 import StatsInfoArea from 'calypso/my-sites/stats/features/modules/shared/stats-info-area';
 import { useShouldGateStats } from 'calypso/my-sites/stats/hooks/use-should-gate-stats';
+import ErrorPanel from 'calypso/my-sites/stats/stats-error';
 import { useSelector } from 'calypso/state';
 import { isJetpackSite } from 'calypso/state/sites/selectors';
 import {
 	isRequestingSiteStatsForQuery,
 	getSiteStatsNormalizedData,
+	hasSiteStatsQueryFailed,
 } from 'calypso/state/stats/lists/selectors';
 import { getSelectedSiteId } from 'calypso/state/ui/selectors';
 import EmptyModuleCard from '../../../components/empty-module-card/empty-module-card';
@@ -45,6 +47,10 @@ const StatsCountries: React.FC< StatsDefaultModuleProps > = ( {
 	const shouldGateStatsModule = useShouldGateStats( statType );
 
 	// TODO: Determine if data is being requested for real-time stats.
+	const hasError = useSelector( ( state: StatsStateProps ) =>
+		hasSiteStatsQueryFailed( state, siteId, statType, query )
+	);
+
 	const isRequestingData =
 		useSelector( ( state: StatsStateProps ) =>
 			isRequestingSiteStatsForQuery( state, siteId, statType, query )
@@ -103,21 +109,25 @@ const StatsCountries: React.FC< StatsDefaultModuleProps > = ( {
 					title={ translate( 'Locations' ) }
 					isEmpty
 					emptyMessage={
-						<EmptyModuleCard
-							icon={ mapMarker }
-							description={ translate(
-								'Stats on visitors and their {{link}}viewing location{{/link}} will appear here to learn from where you are getting visits.',
-								{
-									comment: '{{link}} links to support documentation.',
-									components: {
-										link: (
-											<InlineSupportLink supportContext={ supportContext } showIcon={ false } />
-										),
-									},
-									context: 'Stats: Info box label when the Countries module is empty',
-								}
-							) }
-						/>
+						hasError ? (
+							<ErrorPanel />
+						) : (
+							<EmptyModuleCard
+								icon={ mapMarker }
+								description={ translate(
+									'Stats on visitors and their {{link}}viewing location{{/link}} will appear here to learn from where you are getting visits.',
+									{
+										comment: '{{link}} links to support documentation.',
+										components: {
+											link: (
+												<InlineSupportLink supportContext={ supportContext } showIcon={ false } />
+											),
+										},
+										context: 'Stats: Info box label when the Countries module is empty',
+									}
+								) }
+							/>
+						)
 					}
 					footerAction={
 						summaryUrl

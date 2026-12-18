@@ -11,6 +11,7 @@ import { getShortcuts } from 'calypso/components/date-range/use-shortcuts';
 import { getSiteSlug } from 'calypso/state/sites/selectors';
 import {
 	isRequestingSiteStatsForQuery,
+	hasSiteStatsQueryFailed,
 	getSiteStatsNormalizedData,
 } from 'calypso/state/stats/lists/selectors';
 import { getSelectedSiteId } from 'calypso/state/ui/selectors';
@@ -287,15 +288,13 @@ class StatsModule extends Component {
 			titleNodes,
 			formatValue,
 			isRealTime,
+			hasError,
 		} = this.props;
 
 		const data = this.remapData();
 
 		// Only show loading indicators when nothing is in state tree, and request in-flight
 		const isLoading = ! this.state.loaded && ! ( data && data.length );
-
-		// TODO: Support error state in redux store
-		const hasError = false;
 
 		const summaryLink = ! this.props.hideSummaryLink && this.getSummaryLink();
 		const displaySummaryLink = data && summaryLink;
@@ -381,6 +380,7 @@ export default connect( ( state, ownProps ) => {
 
 	return {
 		requesting: isRequestingSiteStatsForQuery( state, siteId, statType, query ),
+		hasError: hasSiteStatsQueryFailed( state, siteId, statType, query ),
 		data: getSiteStatsNormalizedData( state, siteId, statType, query ),
 		siteId,
 		siteSlug,
