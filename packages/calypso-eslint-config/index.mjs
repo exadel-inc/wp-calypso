@@ -495,6 +495,8 @@ function build( rootDir ) {
 					},
 				],
 				'@typescript-eslint/no-explicit-any': 'warn',
+				// Explicit `import type` guarantees type-only imports are erased when transpiling.
+				'@typescript-eslint/consistent-type-imports': 'warn',
 				'@typescript-eslint/explicit-function-return-type': 'off',
 				'@typescript-eslint/explicit-member-accessibility': 'off',
 				'@typescript-eslint/no-unused-vars': [
