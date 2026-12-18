@@ -603,6 +603,10 @@ const navigateToSite =
 				path = '/email';
 			}
 
+			if ( path.match( /^\/purchases\/subscriptions\// ) ) {
+				path = '/purchases/subscriptions';
+			}
+
 			if ( path.match( /^\/store\/stats\// ) ) {
 				const isStore = site.jetpack && site.options && site.options.woocommerce_is_active;
 				if ( ! isStore ) {
