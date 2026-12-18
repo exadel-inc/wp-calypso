@@ -30,6 +30,10 @@ You can contribute in many ways. You can help reporting, testing, and detailing 
 
 To clarify these expectations, Calypso has adopted the code of conduct defined by the Contributor Covenant. It can be read in full [here](./CODE-OF-CONDUCT.md).
 
+## Testing
+
+Calypso has unit, component and end-to-end tests. Start with the [testing overview](./docs/testing/index.md), and see the [end-to-end testing documentation](./test/e2e/README.md) for how to write, run and debug e2e tests.
+
 ## Security
 
 Need to report a security vulnerability? Go to [https://automattic.com/security/](https://automattic.com/security/) or directly to our security bug bounty site [https://hackerone.com/automattic](https://hackerone.com/automattic/).

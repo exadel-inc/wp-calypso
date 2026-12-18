@@ -33,6 +33,10 @@ Running `yarn start` will build all the code and continuously watch the front-en
 
 See [Development Workflow](../docs/development-workflow.md) for details on how to run tests, control what debug messages to receive, and where to look for errors and warnings.
 
+## Testing
+
+Please add or update tests for your changes. See the [Testing Overview](../docs/testing/index.md) for unit and component tests, and the [end-to-end testing documentation](../test/e2e/README.md) for how to write, run and debug e2e tests.
+
 ## Pull Requests
 
 ### Code Reviews
