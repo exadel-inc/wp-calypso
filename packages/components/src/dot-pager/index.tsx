@@ -183,6 +183,7 @@ const DotPager = ( {
 	const normalizedChildren = Children.toArray( children ).filter( Boolean );
 
 	const [ currentPage, setCurrentPage ] = useState( 0 );
+	const [ isHovered, setIsHovered ] = useState( false );
 
 	const numPages = Children.count( normalizedChildren );
 
@@ -193,14 +194,14 @@ const DotPager = ( {
 	}, [ numPages, currentPage ] );
 
 	useEffect( () => {
-		if ( rotateTime > 0 && numPages > 1 ) {
+		if ( rotateTime > 0 && numPages > 1 && ! isHovered ) {
 			const timerId = setTimeout( () => {
 				setCurrentPage( ( currentPage + 1 ) % numPages );
 			}, rotateTime );
 
 			return () => clearTimeout( timerId );
 		}
-	}, [ currentPage, numPages, rotateTime ] );
+	}, [ currentPage, numPages, rotateTime, isHovered ] );
 
 	const handleSelectPage = ( index: number ) => {
 		setCurrentPage( index );
@@ -208,7 +209,12 @@ const DotPager = ( {
 	};
 
 	return (
-		<div className={ clsx( 'dot-pager', className ) } { ...props }>
+		<div
+			className={ clsx( 'dot-pager', className ) }
+			{ ...props }
+			onMouseEnter={ () => setIsHovered( true ) }
+			onMouseLeave={ () => setIsHovered( false ) }
+		>
 			<Controls
 				showControlLabels={ showControlLabels }
 				showDots={ showDots }
