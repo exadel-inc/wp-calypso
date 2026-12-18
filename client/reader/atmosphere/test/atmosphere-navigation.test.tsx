@@ -37,16 +37,16 @@ describe( 'AtmosphereNavigation', () => {
 	it( 'renders three tabs and marks the selected one active', () => {
 		renderWithProvider( <AtmosphereNavigation connectionId={ 42 } selectedTab="profile" /> );
 
-		expect( screen.getByRole( 'menuitem', { name: /timeline/i } ) ).toBeVisible();
-		expect( screen.getByRole( 'menuitem', { name: /notifications/i } ) ).toBeVisible();
-		expect( screen.getByRole( 'menuitem', { name: /profile/i } ) ).toBeVisible();
+		expect( screen.getByRole( 'link', { name: /timeline/i } ) ).toBeVisible();
+		expect( screen.getByRole( 'link', { name: /notifications/i } ) ).toBeVisible();
+		expect( screen.getByRole( 'link', { name: /profile/i } ) ).toBeVisible();
 
-		const items = screen.getAllByRole( 'menuitem' );
+		const items = screen.getAllByRole( 'link' );
 		expect( items[ 0 ] ).toHaveTextContent( /timeline/i );
 		expect( items[ 1 ] ).toHaveTextContent( /notifications/i );
 		expect( items[ 2 ] ).toHaveTextContent( /profile/i );
 
-		expect( screen.getByRole( 'menuitem', { name: /profile/i } ) ).toHaveAttribute(
+		expect( screen.getByRole( 'link', { name: /profile/i } ) ).toHaveAttribute(
 			'aria-current',
 			'true'
 		);
@@ -55,15 +55,15 @@ describe( 'AtmosphereNavigation', () => {
 	it( 'links each tab to its route', () => {
 		renderWithProvider( <AtmosphereNavigation connectionId={ 42 } selectedTab="timeline" /> );
 
-		expect( screen.getByRole( 'menuitem', { name: /timeline/i } ) ).toHaveAttribute(
+		expect( screen.getByRole( 'link', { name: /timeline/i } ) ).toHaveAttribute(
 			'href',
 			'/reader/atmosphere/42/timeline'
 		);
-		expect( screen.getByRole( 'menuitem', { name: /notifications/i } ) ).toHaveAttribute(
+		expect( screen.getByRole( 'link', { name: /notifications/i } ) ).toHaveAttribute(
 			'href',
 			'/reader/atmosphere/42/notifications'
 		);
-		expect( screen.getByRole( 'menuitem', { name: /profile/i } ) ).toHaveAttribute(
+		expect( screen.getByRole( 'link', { name: /profile/i } ) ).toHaveAttribute(
 			'href',
 			'/reader/atmosphere/42/profile'
 		);
@@ -73,7 +73,7 @@ describe( 'AtmosphereNavigation', () => {
 		const user = userEvent.setup();
 		renderWithProvider( <AtmosphereNavigation connectionId={ 42 } selectedTab="timeline" /> );
 
-		await user.click( screen.getByRole( 'menuitem', { name: /profile/i } ) );
+		await user.click( screen.getByRole( 'link', { name: /profile/i } ) );
 
 		expect( mockRecordReaderTracksEvent ).toHaveBeenCalledWith(
 			'calypso_reader_atmosphere_tab_clicked',

@@ -128,28 +128,28 @@ describe( 'AuthorProfileTabs', () => {
 
 	it( 'renders three tabs labeled Posts, Replies, and Media', () => {
 		renderTabs();
-		expect( screen.getByRole( 'menuitem', { name: 'Posts' } ) ).toBeVisible();
-		expect( screen.getByRole( 'menuitem', { name: 'Replies' } ) ).toBeVisible();
-		expect( screen.getByRole( 'menuitem', { name: 'Media' } ) ).toBeVisible();
+		expect( screen.getByRole( 'link', { name: 'Posts' } ) ).toBeVisible();
+		expect( screen.getByRole( 'link', { name: 'Replies' } ) ).toBeVisible();
+		expect( screen.getByRole( 'link', { name: 'Media' } ) ).toBeVisible();
 	} );
 
 	it( 'marks the activeFilter tab as selected', () => {
 		renderTabs( { activeFilter: 'posts_with_replies' } );
-		const repliesTab = screen.getByRole( 'menuitem', { name: 'Replies' } );
+		const repliesTab = screen.getByRole( 'link', { name: 'Replies' } );
 		expect( repliesTab.closest( 'li' ) ).toHaveClass( 'is-selected' );
 	} );
 
 	it( 'tabs anchor to the per-filter URL via href', () => {
 		renderTabs();
-		expect( screen.getByRole( 'menuitem', { name: 'Posts' } ) ).toHaveAttribute(
+		expect( screen.getByRole( 'link', { name: 'Posts' } ) ).toHaveAttribute(
 			'href',
 			'/reader/atmosphere/42/profile/alice.bsky.social?tab=posts'
 		);
-		expect( screen.getByRole( 'menuitem', { name: 'Replies' } ) ).toHaveAttribute(
+		expect( screen.getByRole( 'link', { name: 'Replies' } ) ).toHaveAttribute(
 			'href',
 			'/reader/atmosphere/42/profile/alice.bsky.social?tab=replies'
 		);
-		expect( screen.getByRole( 'menuitem', { name: 'Media' } ) ).toHaveAttribute(
+		expect( screen.getByRole( 'link', { name: 'Media' } ) ).toHaveAttribute(
 			'href',
 			'/reader/atmosphere/42/profile/alice.bsky.social?tab=media'
 		);
@@ -159,7 +159,7 @@ describe( 'AuthorProfileTabs', () => {
 		const user = userEvent.setup();
 		renderTabs( { activeFilter: 'posts_no_replies' } );
 
-		await user.click( screen.getByRole( 'menuitem', { name: 'Replies' } ) );
+		await user.click( screen.getByRole( 'link', { name: 'Replies' } ) );
 
 		expect( replace ).toHaveBeenCalledTimes( 1 );
 		expect( replace ).toHaveBeenCalledWith(
@@ -181,7 +181,7 @@ describe( 'AuthorProfileTabs', () => {
 		const user = userEvent.setup();
 		renderTabs( { activeFilter: 'posts_no_replies' } );
 
-		await user.click( screen.getByRole( 'menuitem', { name: 'Posts' } ) );
+		await user.click( screen.getByRole( 'link', { name: 'Posts' } ) );
 
 		expect( replace ).not.toHaveBeenCalled();
 		expect( analytics.recordReaderTracksEvent ).not.toHaveBeenCalled();
@@ -190,24 +190,24 @@ describe( 'AuthorProfileTabs', () => {
 	it( 'falls back to Posts when activeFilter is the un-tabbed posts_and_author_threads value', () => {
 		renderTabs( { activeFilter: 'posts_and_author_threads' } );
 		// All three tabs render and the Posts tab is shown as selected.
-		expect( screen.getByRole( 'menuitem', { name: 'Posts' } ) ).toBeVisible();
-		expect( screen.getByRole( 'menuitem', { name: 'Replies' } ) ).toBeVisible();
-		expect( screen.getByRole( 'menuitem', { name: 'Media' } ) ).toBeVisible();
-		const postsTab = screen.getByRole( 'menuitem', { name: 'Posts' } );
+		expect( screen.getByRole( 'link', { name: 'Posts' } ) ).toBeVisible();
+		expect( screen.getByRole( 'link', { name: 'Replies' } ) ).toBeVisible();
+		expect( screen.getByRole( 'link', { name: 'Media' } ) ).toBeVisible();
+		const postsTab = screen.getByRole( 'link', { name: 'Posts' } );
 		expect( postsTab.closest( 'li' ) ).toHaveClass( 'is-selected' );
 	} );
 
 	it( 'builds tab hrefs from basePath alone (no actor segment)', () => {
 		renderTabs( { basePath: '/reader/atmosphere/42/profile' } );
-		expect( screen.getByRole( 'menuitem', { name: 'Posts' } ) ).toHaveAttribute(
+		expect( screen.getByRole( 'link', { name: 'Posts' } ) ).toHaveAttribute(
 			'href',
 			'/reader/atmosphere/42/profile?tab=posts'
 		);
-		expect( screen.getByRole( 'menuitem', { name: 'Replies' } ) ).toHaveAttribute(
+		expect( screen.getByRole( 'link', { name: 'Replies' } ) ).toHaveAttribute(
 			'href',
 			'/reader/atmosphere/42/profile?tab=replies'
 		);
-		expect( screen.getByRole( 'menuitem', { name: 'Media' } ) ).toHaveAttribute(
+		expect( screen.getByRole( 'link', { name: 'Media' } ) ).toHaveAttribute(
 			'href',
 			'/reader/atmosphere/42/profile?tab=media'
 		);
@@ -215,7 +215,7 @@ describe( 'AuthorProfileTabs', () => {
 
 	it( 'modifier-click does not call preventDefault — native browser handling kicks in', async () => {
 		renderTabs( { activeFilter: 'posts_no_replies' } );
-		const repliesLink = screen.getByRole( 'menuitem', { name: 'Replies' } );
+		const repliesLink = screen.getByRole( 'link', { name: 'Replies' } );
 
 		// Build a click event that we control so we can assert on defaultPrevented.
 		const event = new MouseEvent( 'click', {

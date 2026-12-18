@@ -128,6 +128,26 @@ describe( 'section-nav', () => {
 			const horizontalScrollClass = document.getElementsByClassName( 'has-horizontal-scroll' )[ 0 ];
 			expect( horizontalScrollClass ).toBeUndefined();
 		} );
+
+		test( 'should render tabs as navigation links rather than a menu', () => {
+			render(
+				<NavTabs label="Status">
+					<NavItem path="/demo" selected>
+						Demo
+					</NavItem>
+					<NavItem path="/other">Other</NavItem>
+				</NavTabs>
+			);
+
+			expect( screen.queryByRole( 'menu' ) ).not.toBeInTheDocument();
+			expect( screen.queryByRole( 'menuitem' ) ).not.toBeInTheDocument();
+			expect( screen.getByRole( 'list' ) ).toBeInTheDocument();
+			expect( screen.getByRole( 'link', { name: 'Demo' } ) ).toHaveAttribute(
+				'aria-current',
+				'true'
+			);
+			expect( screen.getByRole( 'link', { name: 'Other' } ) ).not.toHaveAttribute( 'aria-current' );
+		} );
 	} );
 
 	describe( 'interaction', () => {

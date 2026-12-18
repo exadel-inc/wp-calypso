@@ -48,7 +48,7 @@ describe( 'MastodonAuthorProfileTabs', () => {
 				activeFilter="posts_no_replies"
 			/>
 		);
-		await user.click( screen.getByRole( 'menuitem', { name: 'Media' } ) );
+		await user.click( screen.getByRole( 'link', { name: 'Media' } ) );
 		expect( page.replace ).toHaveBeenCalledWith( '/reader/mastodon/7/profile/108020?tab=media' );
 	} );
 
@@ -62,7 +62,7 @@ describe( 'MastodonAuthorProfileTabs', () => {
 				activeFilter="posts_no_replies"
 			/>
 		);
-		await user.click( screen.getByRole( 'menuitem', { name: 'Replies' } ) );
+		await user.click( screen.getByRole( 'link', { name: 'Replies' } ) );
 		expect( analytics.recordReaderTracksEvent ).toHaveBeenCalledWith(
 			'calypso_reader_mastodon_profile_filter_changed',
 			{

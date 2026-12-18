@@ -78,22 +78,22 @@ describe( 'MastodonTagFeedTabs', () => {
 
 	it( 'renders three tabs labeled All, Media, Local', () => {
 		renderTabs();
-		expect( screen.getByRole( 'menuitem', { name: 'All' } ) ).toBeVisible();
-		expect( screen.getByRole( 'menuitem', { name: 'Media' } ) ).toBeVisible();
-		expect( screen.getByRole( 'menuitem', { name: 'Local' } ) ).toBeVisible();
+		expect( screen.getByRole( 'link', { name: 'All' } ) ).toBeVisible();
+		expect( screen.getByRole( 'link', { name: 'Media' } ) ).toBeVisible();
+		expect( screen.getByRole( 'link', { name: 'Local' } ) ).toBeVisible();
 	} );
 
 	it( 'tabs anchor to the per-filter URL via href', () => {
 		renderTabs();
-		expect( screen.getByRole( 'menuitem', { name: 'All' } ) ).toHaveAttribute(
+		expect( screen.getByRole( 'link', { name: 'All' } ) ).toHaveAttribute(
 			'href',
 			'/reader/mastodon/7/tag/rust?tab=all'
 		);
-		expect( screen.getByRole( 'menuitem', { name: 'Media' } ) ).toHaveAttribute(
+		expect( screen.getByRole( 'link', { name: 'Media' } ) ).toHaveAttribute(
 			'href',
 			'/reader/mastodon/7/tag/rust?tab=media'
 		);
-		expect( screen.getByRole( 'menuitem', { name: 'Local' } ) ).toHaveAttribute(
+		expect( screen.getByRole( 'link', { name: 'Local' } ) ).toHaveAttribute(
 			'href',
 			'/reader/mastodon/7/tag/rust?tab=local'
 		);
@@ -103,7 +103,7 @@ describe( 'MastodonTagFeedTabs', () => {
 		const user = userEvent.setup();
 		renderTabs( { activeFilter: 'all' } );
 
-		await user.click( screen.getByRole( 'menuitem', { name: 'Media' } ) );
+		await user.click( screen.getByRole( 'link', { name: 'Media' } ) );
 
 		expect( replace ).toHaveBeenCalledWith( '/reader/mastodon/7/tag/rust?tab=media' );
 		expect( analytics.recordReaderTracksEvent ).toHaveBeenCalledWith(
@@ -121,7 +121,7 @@ describe( 'MastodonTagFeedTabs', () => {
 		const user = userEvent.setup();
 		renderTabs( { activeFilter: 'all' } );
 
-		await user.click( screen.getByRole( 'menuitem', { name: 'All' } ) );
+		await user.click( screen.getByRole( 'link', { name: 'All' } ) );
 
 		expect( replace ).not.toHaveBeenCalled();
 		expect( analytics.recordReaderTracksEvent ).not.toHaveBeenCalled();
@@ -129,7 +129,7 @@ describe( 'MastodonTagFeedTabs', () => {
 
 	it( 'percent-encodes the hashtag in tab paths', () => {
 		renderTabs( { hashtag: 'foo bar' } );
-		expect( screen.getByRole( 'menuitem', { name: 'All' } ) ).toHaveAttribute(
+		expect( screen.getByRole( 'link', { name: 'All' } ) ).toHaveAttribute(
 			'href',
 			'/reader/mastodon/7/tag/foo%20bar?tab=all'
 		);

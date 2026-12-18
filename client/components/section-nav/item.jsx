@@ -53,7 +53,7 @@ class NavItem extends PureComponent {
 		}
 
 		return (
-			<li className={ itemClassName } role="none" ref={ this.props.forwardedRef }>
+			<li className={ itemClassName } ref={ this.props.forwardedRef }>
 				<a
 					href={ this.props.path }
 					target={ target }
@@ -62,7 +62,7 @@ class NavItem extends PureComponent {
 					onMouseEnter={ this.preload }
 					tabIndex={ this.props.tabIndex || 0 }
 					aria-current={ this.props.selected }
-					role="menuitem"
+					role={ this.props.path ? undefined : 'button' }
 					disabled={ this.props.disabled }
 					rel={ this.props.isExternalLink ? 'external' : null }
 					onKeyPress={ this.props.onKeyPress }
