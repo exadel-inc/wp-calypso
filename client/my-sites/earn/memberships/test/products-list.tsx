@@ -512,4 +512,26 @@ describe( 'ProductsList', () => {
 		const toggle = editTierDialog.getByRole( 'checkbox', { name: 'Paid newsletter tier' } );
 		expect( toggle ).not.toHaveAccessibleDescription();
 	} );
+
+	test( 'locks the renewal frequency when editing an existing plan', async () => {
+		const user = userEvent.setup();
+		renderProductsList( [
+			{
+				...productData,
+				ID: 14,
+				price: 8,
+				title: 'Yearly Membership',
+				type: 'product',
+				interval: '1 year',
+				renewal_schedule: '1 year',
+			},
+		] );
+
+		const planCard = within( screen.getByText( 'Yearly Membership' ).closest( '.card' ) );
+		await user.click( planCard.getByTitle( 'Toggle menu' ) );
+		await user.click( screen.getByText( 'Edit' ) );
+
+		const editDialog = within( await screen.findByRole( 'dialog' ) );
+		expect( editDialog.getByRole( 'combobox', { name: /^Renewal frequency/ } ) ).toBeDisabled();
+	} );
 } );

@@ -529,6 +529,7 @@ const RecurringPaymentsPlanAddEditModal = ( {
 								id="renewal_schedule"
 								value={ editedSchedule }
 								onChange={ onSelectSchedule }
+								disabled={ !! product.ID }
 							>
 								<option value={ PLAN_MONTHLY_FREQUENCY }>{ translate( 'Monthly' ) }</option>
 								<option value={ PLAN_YEARLY_FREQUENCY }>{ translate( 'Yearly' ) }</option>
