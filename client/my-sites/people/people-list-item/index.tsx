@@ -91,6 +91,7 @@ const PeopleListItem: React.FC< PeopleListItemProps > = ( {
 			user.roles &&
 			user.email &&
 			! user.linked_user_ID &&
+			getRole( user ) !== 'customer' &&
 			site &&
 			site.slug &&
 			! isSelectable &&
