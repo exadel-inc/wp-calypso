@@ -32,21 +32,18 @@ export const loadTrackingScripts = attemptLoad( async () => {
 
 	const scripts = getTrackingScriptsToLoad();
 
-	let hasError = false;
 	for ( const src of scripts ) {
 		try {
 			// We use `await` to load each script one by one and allow the GUI to load and be responsive while
 			// the trackers get loaded in a user friendly manner.
 			await loadScript( src );
 		} catch ( error ) {
-			hasError = true;
+			// Don't fail the whole load: a blocked script (ad blocker, privacy browser) would otherwise
+			// leave every caller, including the post-purchase redirect, waiting on a promise that never
+			// settles. The globals stubbed in `setup()` queue calls for trackers whose script is missing.
 			debug( 'loadTrackingScripts: [Load Error] a tracking script failed to load: ', error );
 		}
 		debug( 'loadTrackingScripts: [Loaded]', src );
-	}
-
-	if ( hasError ) {
-		throw new Error( 'One or more tracking scripts failed to load' );
 	}
 
 	debug( 'loadTrackingScripts: load done' );
