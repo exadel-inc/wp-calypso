@@ -4,9 +4,6 @@ import {
 	POST_REQUEST,
 	POST_REQUEST_SUCCESS,
 	POST_REQUEST_FAILURE,
-	POST_RESTORE,
-	POST_RESTORE_FAILURE,
-	POST_SAVE_SUCCESS,
 	POSTS_RECEIVE,
 	POSTS_REQUEST,
 	POSTS_REQUEST_SUCCESS,
@@ -16,23 +13,15 @@ import {
 	requestSitePosts,
 	requestSitePost,
 	requestAllSitesPosts,
-	restorePost,
 } from 'calypso/state/posts/actions';
 import { receivePost } from 'calypso/state/posts/actions/receive-post';
 import { receivePosts } from 'calypso/state/posts/actions/receive-posts';
-import { savePostSuccess } from 'calypso/state/posts/actions/save-post-success';
 
 describe( 'actions', () => {
 	let dispatch;
-	let getState;
 
 	beforeEach( () => {
 		dispatch = vi.fn();
-		getState = vi.fn( () => ( {
-			posts: {
-				queries: {},
-			},
-		} ) );
 	} );
 
 	describe( '#receivePost()', () => {
@@ -55,22 +44,6 @@ describe( 'actions', () => {
 			expect( action ).toEqual( {
 				type: POSTS_RECEIVE,
 				posts,
-			} );
-		} );
-	} );
-
-	describe( 'savePostSuccess()', () => {
-		test( 'should return an action object', () => {
-			const savedPost = { ID: 841, title: 'Hello World' };
-			const attributes = { status: 'draft' };
-			savePostSuccess( 10, 841, savedPost, attributes )( dispatch );
-
-			expect( dispatch ).toHaveBeenCalledWith( {
-				type: POST_SAVE_SUCCESS,
-				siteId: 10,
-				postId: 841,
-				savedPost: savedPost,
-				post: attributes,
 			} );
 		} );
 	} );
@@ -249,53 +222,6 @@ describe( 'actions', () => {
 					postId: 420,
 					error: expect.objectContaining( { message: 'Unknown post' } ),
 				} );
-			} );
-		} );
-	} );
-
-	describe( 'restorePost()', () => {
-		beforeAll( () => {
-			nock( 'https://public-api.wordpress.com:443' )
-				.persist()
-				.post( '/rest/v1.1/sites/2916284/posts/13640/restore' )
-				.reply( 200, {
-					ID: 13640,
-					status: 'draft',
-				} )
-				.post( '/rest/v1.1/sites/77203074/posts/102/restore' )
-				.reply( 403, {
-					error: 'unauthorized',
-					message: 'User cannot restore trashed posts',
-				} );
-		} );
-
-		test( 'should dispatch request action when thunk triggered', () => {
-			restorePost( 2916284, 13640 )( dispatch, getState );
-
-			expect( dispatch ).toHaveBeenCalledWith( {
-				type: POST_RESTORE,
-				siteId: 2916284,
-				postId: 13640,
-			} );
-		} );
-
-		test( 'should dispatch the received post when request completes successfully', () => {
-			return restorePost( 2916284, 13640 )( dispatch, getState ).then( () => {
-				expect( dispatch ).toHaveBeenCalledWith( {
-					type: POSTS_RECEIVE,
-					posts: [ { ID: 13640, status: 'draft' } ],
-				} );
-			} );
-		} );
-
-		test( 'should dispatch failure action when restoring post fails', async () => {
-			await expect( restorePost( 77203074, 102 )( dispatch, getState ) ).rejects.toThrow();
-
-			expect( dispatch ).toHaveBeenCalledWith( {
-				type: POST_RESTORE_FAILURE,
-				siteId: 77203074,
-				postId: 102,
-				error: expect.objectContaining( { message: 'User cannot restore trashed posts' } ),
 			} );
 		} );
 	} );
