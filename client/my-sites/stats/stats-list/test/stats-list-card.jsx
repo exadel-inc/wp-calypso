@@ -85,3 +85,28 @@ describe( 'StatsListCard row click', () => {
 		expect( gaRecordEvent ).not.toHaveBeenCalled();
 	} );
 } );
+
+describe( 'StatsListCard keys', () => {
+	it( 'renders rows with duplicate ids without key warnings', () => {
+		const errorSpy = vi.spyOn( console, 'error' ).mockImplementation( () => {} );
+
+		render(
+			<StatsListCard
+				moduleType="referrers"
+				title="Referrers"
+				data={ [
+					{ id: 1, label: 'first.com', value: 2 },
+					{ id: 1, label: 'second.com', value: 1 },
+				] }
+			/>
+		);
+
+		expect( screen.getByText( 'first.com' ) ).toBeVisible();
+		expect( screen.getByText( 'second.com' ) ).toBeVisible();
+		const keyWarnings = errorSpy.mock.calls.filter( ( args ) =>
+			args.some( ( arg ) => String( arg ).includes( 'same key' ) )
+		);
+		expect( keyWarnings ).toHaveLength( 0 );
+		errorSpy.mockRestore();
+	} );
+} );

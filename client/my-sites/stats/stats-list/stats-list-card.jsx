@@ -190,7 +190,7 @@ const StatsListCard = ( {
 						const leftSideItem = generateLeftItem( item );
 						const isInteractive =
 							isHttpUrl( item?.link ) || isHttpUrl( item?.page ) || item?.children;
-						const key = item?.id ?? index; // not every item has an id
+						const key = `${ index }-${ item?.id ?? '' }`; // ids aren't guaranteed to be present or unique
 
 						return (
 							<HorizontalBarListItem
