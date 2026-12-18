@@ -150,7 +150,7 @@ function getInvalidMultisitePurchaseErrorMessage( {
 		<>
 			{ message }&nbsp;
 			<a
-				href={ localizeUrl( JETPACK_SUPPORT ) + 'backup/#does-jetpack-backup-support-multisite' }
+				href={ localizeUrl( JETPACK_SUPPORT ) + 'scan/#does-jetpack-scan-support-multisite' }
 				target="_blank"
 				rel="noopener noreferrer"
 			>
