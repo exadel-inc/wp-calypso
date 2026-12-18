@@ -1,12 +1,13 @@
 # Promo Card
 
-A [`Card` component](../../components/card) based on [`ActionPanel`](../../components/action-panel) designed to promote plan features and partnerships.
+A [`Card` component](../../../../packages/components/src/card) based on [`ActionPanel`](../../action-panel) designed to promote plan features and partnerships.
 
 ## Usage
 
 ```jsx
 import backupImage from 'calypso/assets/images/illustrations/jetpack-backup.svg';
-import PromoCard from 'calypso/my-sites/promo-section/promo-card';
+import PromoCard from 'calypso/components/promo-section/promo-card';
+import PromoCardCTA from 'calypso/components/promo-section/promo-card/cta';
 
 const PromoCardExample = () => {
 	const img = {
@@ -22,9 +23,9 @@ const PromoCardExample = () => {
 			</p>
 			<PromoCardCTA
 				cta={ {
-					text: translate( 'Upgrade to Pro Plan' ),
+					text: translate( 'Upgrade to Business plan' ),
 					action: {
-						url: `/checkout/${ siteSlug }/pro`,
+						url: `/checkout/${ siteSlug }/business`,
 						onClick: onUpgradeClick,
 						selfTarget: true,
 					},
