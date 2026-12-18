@@ -378,7 +378,7 @@ const updateSingle = ( item, siteId ) => ( dispatch, getState ) => {
 			} );
 		case 'plugin':
 			return dispatch( updatePlugin( siteId, item ) ).then( () => {
-				const status = getStatusForPlugin( getState(), siteId, item.id );
+				const status = getStatusForPlugin( getState(), siteId, item.id )?.status;
 				if (
 					status !== PLUGIN_INSTALLATION_COMPLETED &&
 					status !== PLUGIN_INSTALLATION_UP_TO_DATE
