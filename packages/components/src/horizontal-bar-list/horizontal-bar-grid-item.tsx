@@ -181,7 +181,7 @@ const HorizontalBarListItem = ( {
 
 							return (
 								<HorizontalBarListItem
-									key={ `group-${ child?.id ?? index }` }
+									key={ `group-${ index }-${ child?.id ?? '' }` }
 									data={ child }
 									className={ className }
 									maxValue={ maxValue }
