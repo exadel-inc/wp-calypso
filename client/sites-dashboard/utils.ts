@@ -5,10 +5,6 @@ import {
 } from '@automattic/calypso-products';
 import type { SiteExcerptData, SiteExcerptNetworkData } from '@automattic/sites';
 
-export const getLaunchpadUrl = ( slug: string, flow: string ) => {
-	return `/setup/${ flow }/launchpad?siteSlug=${ slug }`;
-};
-
 export const getDashboardUrl = ( slug: string ) => {
 	return `/home/${ slug }`;
 };

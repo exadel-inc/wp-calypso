@@ -21,18 +21,25 @@ export function debounce< T, U >( callback: ( ...args: T[] ) => U, timeout: numb
 	};
 }
 
+export const getLaunchpadUrl = (
+	slug: string | null | undefined,
+	flow: string,
+	queryArgs: Record< string, string | number | boolean | null | undefined > = {}
+) => {
+	return addQueryArgs(
+		{ siteSlug: slug || undefined, ...queryArgs },
+		`/setup/${ flow }/launchpad`
+	);
+};
+
 export function redirectToLaunchpad(
 	siteSlug: string,
 	launchpadFlow: string,
 	verifiedParam: boolean
 ) {
-	const launchpadRedirectionURL = addQueryArgs(
-		{
-			siteSlug,
-			verified: verifiedParam ? 1 : undefined,
-		},
-		`/setup/${ launchpadFlow }/launchpad`
-	);
+	const launchpadRedirectionURL = getLaunchpadUrl( siteSlug, launchpadFlow, {
+		verified: verifiedParam ? 1 : undefined,
+	} );
 	window.location.replace( launchpadRedirectionURL );
 }
 

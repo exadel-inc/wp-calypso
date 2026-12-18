@@ -27,6 +27,7 @@ import { useSelector } from 'calypso/state';
 import { isCurrentUserEmailVerified } from 'calypso/state/current-user/selectors';
 import { getConnectUrlForSiteId } from 'calypso/state/memberships/settings/selectors';
 import { useSiteGlobalStylesStatus } from 'calypso/state/sites/hooks/use-site-global-styles-status';
+import { getLaunchpadUrl } from 'calypso/utils';
 import { getEnhancedTasks } from './task-definitions';
 import { getLaunchpadTranslations } from './translations';
 
@@ -172,7 +173,11 @@ const Sidebar = ( {
 			return `/domains/manage/${ siteSlug }`;
 		}
 
-		const backUrl = `/setup/${ siteIntentOption }/launchpad?siteSlug=${ siteSlug }`;
+		if ( ! siteIntentOption ) {
+			return '';
+		}
+
+		const backUrl = getLaunchpadUrl( siteSlug, siteIntentOption );
 
 		return getDomainAndPlanUpsellUrl( { siteSlug, backUrl } );
 	}
