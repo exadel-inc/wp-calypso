@@ -91,7 +91,16 @@ function emailStatsAlltimeTransform( stats ) {
  * @param  {number} quantity The number of elements retrieved in the array
  */
 function requestEmailStats( siteId, postId, period, statType, date, quantity ) {
-	return ( dispatch ) => {
+	return ( dispatch, getState ) => {
+		const statTypeRequests =
+			getState().stats.emails?.requests?.[ siteId ]?.[ postId ]?.[ period ]?.[ statType ];
+		const request = period === PERIOD_ALL_TIME ? statTypeRequests : statTypeRequests?.[ date ];
+
+		// Skip if this exact request is in flight or already loaded during this session.
+		if ( request?.requesting || request?.status === 'success' ) {
+			return Promise.resolve();
+		}
+
 		dispatch( {
 			type: EMAIL_STATS_REQUEST,
 			postId,
