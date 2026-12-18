@@ -122,12 +122,12 @@ class NavTabs extends Component {
 			>
 				<div className={ tabsClassName }>
 					{ this.props.label && <h6 className="section-nav-group__label">{ this.props.label }</h6> }
+					{ /* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Enter/Space are delegated to the focused item, which may be an href-less button. */ }
 					<ul
 						className={ clsx( 'section-nav-tabs__list', {
 							'is-overflowing-first': isFirstOverflow,
 							'is-overflowing-last': isLastOverflow,
 						} ) }
-						role="menu"
 						ref={ this.tabListRef }
 						onKeyDown={ this.keyHandler }
 					>

@@ -43,7 +43,7 @@ describe( 'SocialAuthorProfileTabs', () => {
 		renderWithProvider(
 			<SocialAuthorProfileTabs tabs={ tabs } activeSlug="posts" onTabClick={ onTabClick } />
 		);
-		await user.click( screen.getByRole( 'menuitem', { name: 'Replies' } ) );
+		await user.click( screen.getByRole( 'link', { name: 'Replies' } ) );
 		expect( onTabClick ).toHaveBeenCalledWith( 'replies', 'posts' );
 		expect( pageReplace ).toHaveBeenCalledWith( '/x?tab=replies' );
 	} );
@@ -54,7 +54,7 @@ describe( 'SocialAuthorProfileTabs', () => {
 		renderWithProvider(
 			<SocialAuthorProfileTabs tabs={ tabs } activeSlug="posts" onTabClick={ onTabClick } />
 		);
-		await user.click( screen.getByRole( 'menuitem', { name: 'Posts' } ) );
+		await user.click( screen.getByRole( 'link', { name: 'Posts' } ) );
 		expect( onTabClick ).not.toHaveBeenCalled();
 		expect( pageReplace ).not.toHaveBeenCalled();
 	} );
@@ -66,7 +66,7 @@ describe( 'SocialAuthorProfileTabs', () => {
 			<SocialAuthorProfileTabs tabs={ tabs } activeSlug="posts" onTabClick={ onTabClick } />
 		);
 		await user.keyboard( '[MetaLeft>]' );
-		await user.click( screen.getByRole( 'menuitem', { name: 'Replies' } ) );
+		await user.click( screen.getByRole( 'link', { name: 'Replies' } ) );
 		await user.keyboard( '[/MetaLeft]' );
 		expect( pageReplace ).not.toHaveBeenCalled();
 	} );

@@ -120,15 +120,15 @@ describe( 'ProfilePanel (own profile)', () => {
 
 		await screen.findByRole( 'heading', { level: 2, name: 'Viewer Name' } );
 
-		expect( screen.getByRole( 'menuitem', { name: 'Posts' } ) ).toHaveAttribute(
+		expect( screen.getByRole( 'link', { name: 'Posts' } ) ).toHaveAttribute(
 			'href',
 			'/reader/atmosphere/42/profile?tab=posts'
 		);
-		expect( screen.getByRole( 'menuitem', { name: 'Replies' } ) ).toHaveAttribute(
+		expect( screen.getByRole( 'link', { name: 'Replies' } ) ).toHaveAttribute(
 			'href',
 			'/reader/atmosphere/42/profile?tab=replies'
 		);
-		expect( screen.getByRole( 'menuitem', { name: 'Media' } ) ).toHaveAttribute(
+		expect( screen.getByRole( 'link', { name: 'Media' } ) ).toHaveAttribute(
 			'href',
 			'/reader/atmosphere/42/profile?tab=media'
 		);
@@ -166,7 +166,7 @@ describe( 'ProfilePanel (own profile)', () => {
 		} );
 
 		await screen.findByRole( 'heading', { level: 2, name: 'Viewer Name' } );
-		expect( screen.getByRole( 'menuitem', { name: 'Replies' } ) ).toHaveAttribute(
+		expect( screen.getByRole( 'link', { name: 'Replies' } ) ).toHaveAttribute(
 			'href',
 			'/reader/atmosphere/42/profile?from=tabs&foo=bar&tab=replies'
 		);

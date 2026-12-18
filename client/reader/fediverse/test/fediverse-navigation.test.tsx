@@ -33,27 +33,27 @@ describe( 'FediverseNavigation', () => {
 	it( 'renders the Timeline, Notifications, and Profile tabs with paths scoped to the connection id', () => {
 		renderWithProvider( <FediverseNavigation connectionId={ 7 } selectedTab="timeline" /> );
 
-		const timeline = screen.getByRole( 'menuitem', { name: 'Timeline' } );
-		const notifications = screen.getByRole( 'menuitem', { name: 'Notifications' } );
-		const profile = screen.getByRole( 'menuitem', { name: 'Profile' } );
+		const timeline = screen.getByRole( 'link', { name: 'Timeline' } );
+		const notifications = screen.getByRole( 'link', { name: 'Notifications' } );
+		const profile = screen.getByRole( 'link', { name: 'Profile' } );
 
 		expect( timeline ).toHaveAttribute( 'href', '/reader/fediverse/7/timeline' );
 		expect( notifications ).toHaveAttribute( 'href', '/reader/fediverse/7/notifications' );
 		expect( profile ).toHaveAttribute( 'href', '/reader/fediverse/7/profile' );
 		// Settings tab was removed alongside the Mastodon / ATmosphere drop —
 		// no dead nav item leaks through.
-		expect( screen.queryByRole( 'menuitem', { name: 'Settings' } ) ).not.toBeInTheDocument();
+		expect( screen.queryByRole( 'link', { name: 'Settings' } ) ).not.toBeInTheDocument();
 	} );
 
 	it( 'marks the selected tab as the active item', () => {
 		renderWithProvider( <FediverseNavigation connectionId={ 7 } selectedTab="profile" /> );
 
 		// Calypso's NavItem stamps `aria-current="true"` on the active tab.
-		expect( screen.getByRole( 'menuitem', { name: 'Profile' } ) ).toHaveAttribute(
+		expect( screen.getByRole( 'link', { name: 'Profile' } ) ).toHaveAttribute(
 			'aria-current',
 			'true'
 		);
-		expect( screen.getByRole( 'menuitem', { name: 'Timeline' } ) ).toHaveAttribute(
+		expect( screen.getByRole( 'link', { name: 'Timeline' } ) ).toHaveAttribute(
 			'aria-current',
 			'false'
 		);

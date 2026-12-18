@@ -37,19 +37,19 @@ describe( 'MastodonNavigation', () => {
 	it( 'renders three tabs and marks the selected one active', () => {
 		renderWithProvider( <MastodonNavigation connectionId={ 42 } selectedTab="profile" /> );
 
-		expect( screen.getByRole( 'menuitem', { name: /timeline/i } ) ).toBeVisible();
-		expect( screen.getByRole( 'menuitem', { name: /notifications/i } ) ).toBeVisible();
-		expect( screen.getByRole( 'menuitem', { name: /profile/i } ) ).toBeVisible();
+		expect( screen.getByRole( 'link', { name: /timeline/i } ) ).toBeVisible();
+		expect( screen.getByRole( 'link', { name: /notifications/i } ) ).toBeVisible();
+		expect( screen.getByRole( 'link', { name: /profile/i } ) ).toBeVisible();
 
-		expect( screen.getByRole( 'menuitem', { name: /profile/i } ) ).toHaveAttribute(
+		expect( screen.getByRole( 'link', { name: /profile/i } ) ).toHaveAttribute(
 			'aria-current',
 			'true'
 		);
-		expect( screen.getByRole( 'menuitem', { name: /timeline/i } ) ).toHaveAttribute(
+		expect( screen.getByRole( 'link', { name: /timeline/i } ) ).toHaveAttribute(
 			'aria-current',
 			'false'
 		);
-		expect( screen.getByRole( 'menuitem', { name: /notifications/i } ) ).toHaveAttribute(
+		expect( screen.getByRole( 'link', { name: /notifications/i } ) ).toHaveAttribute(
 			'aria-current',
 			'false'
 		);
@@ -58,15 +58,15 @@ describe( 'MastodonNavigation', () => {
 	it( 'links each tab to its route', () => {
 		renderWithProvider( <MastodonNavigation connectionId={ 42 } selectedTab="timeline" /> );
 
-		expect( screen.getByRole( 'menuitem', { name: /timeline/i } ) ).toHaveAttribute(
+		expect( screen.getByRole( 'link', { name: /timeline/i } ) ).toHaveAttribute(
 			'href',
 			'/reader/mastodon/42/timeline'
 		);
-		expect( screen.getByRole( 'menuitem', { name: /notifications/i } ) ).toHaveAttribute(
+		expect( screen.getByRole( 'link', { name: /notifications/i } ) ).toHaveAttribute(
 			'href',
 			'/reader/mastodon/42/notifications'
 		);
-		expect( screen.getByRole( 'menuitem', { name: /profile/i } ) ).toHaveAttribute(
+		expect( screen.getByRole( 'link', { name: /profile/i } ) ).toHaveAttribute(
 			'href',
 			'/reader/mastodon/42/profile'
 		);
@@ -76,7 +76,7 @@ describe( 'MastodonNavigation', () => {
 		const user = userEvent.setup();
 		renderWithProvider( <MastodonNavigation connectionId={ 42 } selectedTab="timeline" /> );
 
-		await user.click( screen.getByRole( 'menuitem', { name: /profile/i } ) );
+		await user.click( screen.getByRole( 'link', { name: /profile/i } ) );
 
 		expect( mockRecordReaderTracksEvent ).toHaveBeenCalledWith(
 			'calypso_reader_mastodon_tab_clicked',

@@ -67,7 +67,7 @@ describe( 'ReaderListHeader', () => {
 	test( 'does not render section nav when list is undefined', () => {
 		renderReaderListHeader( { list: undefined } );
 
-		expect( screen.queryByRole( 'menuitem' ) ).not.toBeInTheDocument();
+		expect( screen.queryByRole( 'link' ) ).not.toBeInTheDocument();
 	} );
 
 	test( 'renders the list title', () => {
@@ -153,18 +153,18 @@ describe( 'ReaderListHeader', () => {
 	test( 'renders Posts and Sites nav tabs', () => {
 		renderReaderListHeader();
 
-		expect( screen.getByRole( 'menuitem', { name: /Posts/i } ) ).toBeVisible();
-		expect( screen.getByRole( 'menuitem', { name: /Sites/i } ) ).toBeVisible();
+		expect( screen.getByRole( 'link', { name: /Posts/i } ) ).toBeVisible();
+		expect( screen.getByRole( 'link', { name: /Sites/i } ) ).toBeVisible();
 	} );
 
 	test( 'marks Posts tab as selected when view is posts', () => {
 		renderReaderListHeader();
 
-		expect( screen.getByRole( 'menuitem', { name: /Posts/i } ) ).toHaveAttribute(
+		expect( screen.getByRole( 'link', { name: /Posts/i } ) ).toHaveAttribute(
 			'aria-current',
 			'true'
 		);
-		expect( screen.getByRole( 'menuitem', { name: /Sites/i } ) ).toHaveAttribute(
+		expect( screen.getByRole( 'link', { name: /Sites/i } ) ).toHaveAttribute(
 			'aria-current',
 			'false'
 		);
@@ -173,11 +173,11 @@ describe( 'ReaderListHeader', () => {
 	test( 'marks Sites tab as selected when view is sites', () => {
 		renderReaderListHeader( { view: 'sites' } );
 
-		expect( screen.getByRole( 'menuitem', { name: /Posts/i } ) ).toHaveAttribute(
+		expect( screen.getByRole( 'link', { name: /Posts/i } ) ).toHaveAttribute(
 			'aria-current',
 			'false'
 		);
-		expect( screen.getByRole( 'menuitem', { name: /Sites/i } ) ).toHaveAttribute(
+		expect( screen.getByRole( 'link', { name: /Sites/i } ) ).toHaveAttribute(
 			'aria-current',
 			'true'
 		);
@@ -186,11 +186,11 @@ describe( 'ReaderListHeader', () => {
 	test( 'generates correct nav tab paths', () => {
 		renderReaderListHeader();
 
-		expect( screen.getByRole( 'menuitem', { name: /Posts/i } ) ).toHaveAttribute(
+		expect( screen.getByRole( 'link', { name: /Posts/i } ) ).toHaveAttribute(
 			'href',
 			'/reader/list/test_user/my-list'
 		);
-		expect( screen.getByRole( 'menuitem', { name: /Sites/i } ) ).toHaveAttribute(
+		expect( screen.getByRole( 'link', { name: /Sites/i } ) ).toHaveAttribute(
 			'href',
 			'/reader/list/test_user/my-list/sites'
 		);

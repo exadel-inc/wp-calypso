@@ -340,11 +340,9 @@ describe( 'AuthorProfilePanel', () => {
 				{ queryClient: makeQueryClient() }
 			);
 
-			// NavItem renders <a role="menuitem">, not role="link" (verified in
-			// the author-profile-tabs tests).
-			expect( await screen.findByRole( 'menuitem', { name: 'Posts' } ) ).toBeVisible();
-			expect( screen.getByRole( 'menuitem', { name: 'Replies' } ) ).toBeVisible();
-			expect( screen.getByRole( 'menuitem', { name: 'Media' } ) ).toBeVisible();
+			expect( await screen.findByRole( 'link', { name: 'Posts' } ) ).toBeVisible();
+			expect( screen.getByRole( 'link', { name: 'Replies' } ) ).toBeVisible();
+			expect( screen.getByRole( 'link', { name: 'Media' } ) ).toBeVisible();
 		} );
 
 		it( '_profile_viewed includes initial_filter matching the URL on first paint', async () => {

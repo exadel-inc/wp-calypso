@@ -187,23 +187,23 @@ describe( 'UserProfileHeader', () => {
 		} );
 		renderWithClient( <UserProfileHeader user={ defaultUser } view="posts" /> );
 
-		const navItems = screen.getAllByRole( 'menuitem' );
+		const navItems = screen.getAllByRole( 'listitem' );
 		expect( navItems.length ).toBe( 4 );
 
-		expect( screen.getByRole( 'menuitem', { name: 'Posts' } ) ).toBeVisible();
-		expect( screen.getByRole( 'menuitem', { name: 'Sites' } ) ).toBeVisible();
-		expect( screen.getByRole( 'menuitem', { name: 'Lists' } ) ).toBeVisible();
-		expect( screen.getByRole( 'menuitem', { name: 'Recommended Blogs' } ) ).toBeVisible();
-		expect( screen.queryByRole( 'menuitem', { name: 'Achievements' } ) ).not.toBeInTheDocument();
+		expect( screen.getByRole( 'link', { name: 'Posts' } ) ).toBeVisible();
+		expect( screen.getByRole( 'link', { name: 'Sites' } ) ).toBeVisible();
+		expect( screen.getByRole( 'link', { name: 'Lists' } ) ).toBeVisible();
+		expect( screen.getByRole( 'link', { name: 'Recommended Blogs' } ) ).toBeVisible();
+		expect( screen.queryByRole( 'link', { name: 'Achievements' } ) ).not.toBeInTheDocument();
 	} );
 
 	test( 'should render Achievements tab when achievements visibility hook reports it is visible', () => {
 		renderWithClient( <UserProfileHeader user={ defaultUser } view="posts" /> );
 
-		const navItems = screen.getAllByRole( 'menuitem' );
+		const navItems = screen.getAllByRole( 'listitem' );
 		expect( navItems.length ).toBe( 5 );
 
-		expect( screen.getByRole( 'menuitem', { name: 'Achievements' } ) ).toBeVisible();
+		expect( screen.getByRole( 'link', { name: 'Achievements' } ) ).toBeVisible();
 	} );
 
 	test( 'should render Settings tab only when viewing your own profile', () => {
@@ -220,7 +220,7 @@ describe( 'UserProfileHeader', () => {
 		} );
 		renderWithClient( <UserProfileHeader user={ defaultUser } view="posts" /> );
 
-		expect( screen.getByRole( 'menuitem', { name: 'Settings' } ) ).toBeVisible();
+		expect( screen.getByRole( 'link', { name: 'Settings' } ) ).toBeVisible();
 	} );
 
 	test( 'should not render Settings tab when viewing another user profile', () => {
@@ -232,7 +232,7 @@ describe( 'UserProfileHeader', () => {
 		} );
 		renderWithClient( <UserProfileHeader user={ defaultUser } view="posts" /> );
 
-		expect( screen.queryByRole( 'menuitem', { name: 'Settings' } ) ).not.toBeInTheDocument();
+		expect( screen.queryByRole( 'link', { name: 'Settings' } ) ).not.toBeInTheDocument();
 	} );
 
 	test( 'should hide the Posts and Sites tabs when the owner has hidden them', () => {
@@ -249,9 +249,9 @@ describe( 'UserProfileHeader', () => {
 		} );
 		renderWithClient( <UserProfileHeader user={ defaultUser } view="lists" /> );
 
-		expect( screen.queryByRole( 'menuitem', { name: 'Posts' } ) ).not.toBeInTheDocument();
-		expect( screen.queryByRole( 'menuitem', { name: 'Sites' } ) ).not.toBeInTheDocument();
-		expect( screen.getByRole( 'menuitem', { name: 'Lists' } ) ).toBeVisible();
+		expect( screen.queryByRole( 'link', { name: 'Posts' } ) ).not.toBeInTheDocument();
+		expect( screen.queryByRole( 'link', { name: 'Sites' } ) ).not.toBeInTheDocument();
+		expect( screen.getByRole( 'link', { name: 'Lists' } ) ).toBeVisible();
 	} );
 
 	test( 'should not render bio section when user has no bio', () => {

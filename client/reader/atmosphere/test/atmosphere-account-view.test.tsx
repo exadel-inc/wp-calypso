@@ -102,7 +102,7 @@ describe( 'AtmosphereAccountView', () => {
 		renderWithProvider( <AtmosphereAccountView connectionId={ 7 } tab={ TIMELINE_TAB } />, {
 			queryClient: makeClient(),
 		} );
-		expect( await screen.findByRole( 'menuitem', { name: /Timeline/ } ) ).toBeVisible();
+		expect( await screen.findByRole( 'link', { name: /Timeline/ } ) ).toBeVisible();
 	} );
 
 	it( 'redirects when connection id is not in the list', async () => {
