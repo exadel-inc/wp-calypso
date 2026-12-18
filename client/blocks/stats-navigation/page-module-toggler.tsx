@@ -7,6 +7,7 @@ import { useSelector } from 'react-redux';
 import { useDispatch } from 'calypso/state';
 import siteHasFeature from 'calypso/state/selectors/site-has-feature';
 import { updateModuleToggles } from 'calypso/state/stats/module-toggles/actions';
+import { isLoading } from 'calypso/state/stats/module-toggles/selectors';
 import './page-module-toggler.scss';
 import { AVAILABLE_PAGE_MODULES, ModuleToggleItem } from './constants';
 
@@ -44,6 +45,7 @@ export default function PageModuleToggler( {
 	const dispatch = useDispatch();
 	const pageModules = moduleToggles ?? {};
 	const hasVideoPress = useSelector( ( state ) => siteHasFeature( state, siteId, 'videopress' ) );
+	const isLoadingModuleToggles = useSelector( ( state ) => !! isLoading( state, siteId ) );
 	const availableModuleToggles = useMemo(
 		() => getAvailablePageModules( selectedItem, hasVideoPress ),
 		[ selectedItem, hasVideoPress ]
@@ -104,6 +106,7 @@ export default function PageModuleToggler( {
 								<FormToggle
 									className="page-modules-settings-toggle-control"
 									checked={ pageModules[ toggleItem.key ] ?? toggleItem.defaultValue }
+									disabled={ isLoadingModuleToggles }
 									onChange={ ( event: React.ChangeEvent< HTMLInputElement > ) => {
 										onToggleModule( toggleItem.key, event.target.checked );
 									} }
