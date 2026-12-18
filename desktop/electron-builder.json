@@ -63,7 +63,7 @@
 		"executableName": "wpcom",
 		"description": "WordPress.com",
 		"synopsis": "WordPress.com Desktop Client",
-		"category": "Social",
+		"category": "Network",
 		"desktop": {
 			"entry": {
 				"StartupNotify": "true"
