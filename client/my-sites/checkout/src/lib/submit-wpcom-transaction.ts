@@ -1,5 +1,6 @@
 import { claimPreviewSite, createTransaction } from '@automattic/api-core';
 import { translate } from 'i18n-calypso';
+import { recordTracksEvent } from 'calypso/lib/analytics/tracks';
 import { createWpcomAccountBeforeTransaction } from './create-wpcom-account-before-transaction';
 import type { PaymentProcessorOptions } from '../types/payment-processors';
 import type {
@@ -52,5 +53,54 @@ export default async function submitWpcomTransaction(
 		await claimPreviewBeforeTransaction( transactionOptions.claimPreviewId );
 	}
 
-	return createTransaction( payload );
+	return createTransactionAndRecordWait( payload );
+}
+
+async function createTransactionAndRecordWait(
+	payload: WPCOMTransactionEndpointRequestPayload
+): Promise< WPCOMTransactionEndpointResponse > {
+	const paymentMethod = payload.payment?.payment_method;
+	const startTime = Date.now();
+	let hasLeft = false;
+	// `pagehide` covers unloads where Safari skips `visibilitychange`.
+	const onLeave = ( event: Event ) => {
+		if (
+			hasLeft ||
+			( event.type === 'visibilitychange' && document.visibilityState !== 'hidden' )
+		) {
+			return;
+		}
+		hasLeft = true;
+		recordTracksEvent( 'calypso_checkout_transaction_left_waiting', {
+			elapsed_ms: Date.now() - startTime,
+			payment_method: paymentMethod,
+		} );
+	};
+	document.addEventListener( 'visibilitychange', onLeave );
+	window.addEventListener( 'pagehide', onLeave );
+
+	try {
+		const response = await createTransaction( payload );
+		const processingStatus = ( response as { processing_status?: string } | undefined )
+			?.processing_status;
+		recordTracksEvent( 'calypso_checkout_transaction_response', {
+			duration_ms: Date.now() - startTime,
+			outcome: 'success',
+			...( processingStatus ? { processing_status: processingStatus } : {} ),
+			payment_method: paymentMethod,
+		} );
+		return response;
+	} catch ( error ) {
+		const { error: errorCode, code } = ( error ?? {} ) as { error?: string; code?: string };
+		recordTracksEvent( 'calypso_checkout_transaction_response', {
+			duration_ms: Date.now() - startTime,
+			outcome: 'error',
+			error_code: errorCode ?? code,
+			payment_method: paymentMethod,
+		} );
+		throw error;
+	} finally {
+		document.removeEventListener( 'visibilitychange', onLeave );
+		window.removeEventListener( 'pagehide', onLeave );
+	}
 }
