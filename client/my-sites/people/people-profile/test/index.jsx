@@ -19,7 +19,11 @@ const SITE_ID = 1337;
 const OWNER_ID = 42;
 const LAPSED_BUYER_ID = 3;
 
-function renderProfile( user, plan = { product_id: 1008, product_slug: 'business-bundle' } ) {
+function renderProfile(
+	user,
+	plan = { product_id: 1008, product_slug: 'business-bundle' },
+	siteOwner = undefined
+) {
 	const queryClient = new QueryClient();
 	queryClient.setQueryData( sitePurchasesQuery( SITE_ID ).queryKey, [
 		{ is_plan: false, product_slug: 'domain_map', subscription_status: 'active', user_id: 7 },
@@ -39,7 +43,9 @@ function renderProfile( user, plan = { product_id: 1008, product_slug: 'business
 
 	return renderWithProvider( <PeopleProfile siteId={ SITE_ID } user={ user } />, {
 		queryClient,
-		initialState: { sites: { items: { [ SITE_ID ]: { ID: SITE_ID, plan } } } },
+		initialState: {
+			sites: { items: { [ SITE_ID ]: { ID: SITE_ID, plan, site_owner: siteOwner } } },
+		},
 	} );
 }
 
@@ -69,5 +75,23 @@ describe( 'PeopleProfile plan owner badge', () => {
 	] )( 'does not label %s', ( _, user, plan ) => {
 		renderProfile( user, plan );
 		expect( screen.queryByText( 'Plan Owner' ) ).not.toBeInTheDocument();
+	} );
+} );
+
+describe( 'PeopleProfile site owner badge', () => {
+	it.each( [
+		[ 'a Simple site user', { ID: OWNER_ID, roles: [ 'administrator' ] } ],
+		[
+			'a Jetpack site user linked to the owner',
+			{ ID: 5, linked_user_ID: OWNER_ID, roles: [ 'administrator' ] },
+		],
+	] )( 'labels %s who owns the site', ( _, user ) => {
+		renderProfile( user, undefined, OWNER_ID );
+		expect( screen.getByText( 'Site Owner' ) ).toBeVisible();
+	} );
+
+	it( 'does not label a user who does not own the site', () => {
+		renderProfile( { ID: LAPSED_BUYER_ID, roles: [ 'administrator' ] }, undefined, OWNER_ID );
+		expect( screen.queryByText( 'Site Owner' ) ).not.toBeInTheDocument();
 	} );
 } );

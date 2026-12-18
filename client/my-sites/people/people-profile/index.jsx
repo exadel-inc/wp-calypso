@@ -12,6 +12,7 @@ import { decodeEntities } from 'calypso/lib/formatting';
 import getWpcomFollowerRole from 'calypso/lib/get-wpcom-follower-role';
 import { recordTrack } from 'calypso/reader/stats';
 import isPrivateSite from 'calypso/state/selectors/is-private-site';
+import { getSite } from 'calypso/state/sites/selectors';
 import { usePlanOwnerId } from '../use-plan-owner-id';
 
 import './style.scss';
@@ -25,6 +26,7 @@ const PeopleProfile = ( { siteId, type, user, invite, showDate, showRole = true 
 	const planOwnerId = usePlanOwnerId( siteId );
 
 	const isPrivate = useSelector( ( state ) => isPrivateSite( state, siteId ) );
+	const siteOwnerId = useSelector( ( state ) => getSite( state, siteId )?.site_owner );
 
 	const getRole = () => {
 		const wpcomFollowerRole = getWpcomFollowerRole( isPrivate, translate );
@@ -195,6 +197,7 @@ const PeopleProfile = ( { siteId, type, user, invite, showDate, showRole = true 
 		let roleBadge;
 		let p2GuestBadge;
 		let planOwnerBadge;
+		let siteOwnerBadge;
 
 		if ( user && user.is_super_admin ) {
 			superAdminBadge = (
@@ -256,9 +259,20 @@ const PeopleProfile = ( { siteId, type, user, invite, showDate, showRole = true 
 			);
 		}
 
+		if ( siteOwnerId && user && ( user.linked_user_ID ?? user.ID ) === siteOwnerId ) {
+			siteOwnerBadge = (
+				<div className="people-profile__role-badge role-site-owner">
+					{ translate( 'Site Owner', {
+						context: 'Noun: The person who owns the site, displayed in a badge',
+					} ) }
+				</div>
+			);
+		}
+
 		if (
 			! roleBadge &&
 			! superAdminBadge &&
+			! siteOwnerBadge &&
 			! planOwnerBadge &&
 			! contractorBadge &&
 			! p2GuestBadge
@@ -270,6 +284,7 @@ const PeopleProfile = ( { siteId, type, user, invite, showDate, showRole = true 
 			<div className="people-profile__badges">
 				{ superAdminBadge }
 				{ roleBadge }
+				{ siteOwnerBadge }
 				{ planOwnerBadge }
 				{ contractorBadge }
 				{ p2GuestBadge }
