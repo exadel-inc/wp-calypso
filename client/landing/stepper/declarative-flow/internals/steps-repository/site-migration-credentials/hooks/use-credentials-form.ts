@@ -89,7 +89,7 @@ export const useCredentialsForm = (
 		error,
 		variables,
 		reset,
-	} = useRequestAutomatedMigration( siteSlug );
+	} = useRequestAutomatedMigration( siteId, siteSlug );
 
 	const serverSideError = useFormErrorMapping( error, variables );
 
