@@ -215,11 +215,15 @@ export default ( WrappedComponent ) =>
 		getMatchingSuggestions( suggestions, query ) {
 			if ( query ) {
 				query = escapeRegExp( query );
-				const matcher = new RegExp( `^${ query }|\\s${ query }`, 'ig' ); // Start of string or preceded by a space.
+				const matcher = new RegExp( `^${ query }|\\s${ query }`, 'i' ); // Start of string or preceded by a space.
+				const loginPrefixMatcher = new RegExp( `^${ query }`, 'i' );
+				const rank = ( { user_login: login } ) => ( loginPrefixMatcher.test( login ) ? 0 : 1 );
 
-				suggestions = suggestions.filter( ( { user_login: login, display_name: name } ) =>
-					matcher.test( `${ login } ${ name }` )
-				);
+				suggestions = suggestions
+					.filter( ( { user_login: login, display_name: name } ) =>
+						matcher.test( `${ login } ${ name }` )
+					)
+					.sort( ( a, b ) => rank( a ) - rank( b ) );
 			}
 
 			return suggestions.slice( 0, 10 );
