@@ -9,6 +9,8 @@ export const ROLE_AUTHOR = 'author';
 export const ROLE_CONTRIBUTOR = 'contributor';
 export const ROLE_FOLLOWER = 'follower';
 export const ROLE_SUBSCRIBER = 'subscriber';
+export const ROLE_SHOP_MANAGER = 'shop_manager';
+export const ROLE_CUSTOMER = 'customer';
 
 export const ROLES_LIST = {
 	[ ROLE_ADMINISTRATOR ]: {
@@ -43,5 +45,17 @@ export const ROLES_LIST = {
 
 	[ ROLE_SUBSCRIBER ]: {
 		getDescription: () => i18n.translate( 'Can read and comment on posts and pages.' ),
+	},
+
+	[ ROLE_SHOP_MANAGER ]: {
+		getDescription: () =>
+			i18n.translate(
+				'Can manage the store: products, orders, coupons, and reports, but not the site settings.'
+			),
+	},
+
+	[ ROLE_CUSTOMER ]: {
+		getDescription: () =>
+			i18n.translate( 'Can view their own orders and edit their account details.' ),
 	},
 };
