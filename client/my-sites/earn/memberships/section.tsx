@@ -22,6 +22,7 @@ import {
 	getIsConnectedForSiteId,
 } from 'calypso/state/memberships/settings/selectors';
 import { getSelectedSite } from 'calypso/state/ui/selectors';
+import { getLaunchpadUrl } from 'calypso/utils';
 import CommissionFees from '../components/commission-fees';
 import { Query } from '../types';
 import {
@@ -76,8 +77,8 @@ function MembershipsSection( { query }: MembershipsSectionProps ) {
 	const navigateToLaunchpad = useCallback( () => {
 		const shouldGoToLaunchpad = query?.stripe_connect_success === 'launchpad';
 		const siteIntent = site?.options?.site_intent;
-		if ( shouldGoToLaunchpad ) {
-			window.location.assign( `/setup/${ siteIntent }/launchpad?siteSlug=${ site?.slug }` );
+		if ( shouldGoToLaunchpad && siteIntent ) {
+			window.location.assign( getLaunchpadUrl( site?.slug, siteIntent ) );
 		}
 	}, [ query, site ] );
 

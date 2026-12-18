@@ -9,6 +9,7 @@ import {
 	persistSignupDestination,
 	setSignupCompleteFlowName,
 } from 'calypso/signup/storageUtils';
+import { getLaunchpadUrl } from 'calypso/utils';
 import { useQuery } from '../../../hooks/use-query';
 import { useSiteIdParam } from '../../../hooks/use-site-id-param';
 import { useSiteSlug } from '../../../hooks/use-site-slug';
@@ -94,13 +95,14 @@ const updateDesign: Flow = {
 				}
 				case 'design-setup':
 					if ( providedDependencies?.goToCheckout ) {
-						const destination = `/setup/${ flowToReturnTo }/launchpad?siteSlug=${ providedDependencies.siteSlug }`;
+						const destination = getLaunchpadUrl(
+							providedDependencies.siteSlug as string,
+							flowToReturnTo
+						);
 						persistSignupDestination( destination );
 						setSignupCompleteSlug( providedDependencies?.siteSlug );
 						setSignupCompleteFlowName( flowToReturnTo );
-						const returnUrl = encodeURIComponent(
-							`/setup/${ flowToReturnTo }/launchpad?siteSlug=${ providedDependencies?.siteSlug }`
-						);
+						const returnUrl = encodeURIComponent( destination );
 
 						return window.location.assign(
 							`/checkout/${ encodeURIComponent(

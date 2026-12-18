@@ -3,7 +3,7 @@
  */
 import page from '@automattic/calypso-router';
 import { type Mock, vi } from 'vitest';
-import { setupRedirectRoutes } from '../utils';
+import { getLaunchpadUrl, setupRedirectRoutes } from '../utils';
 
 vi.mock( '@automattic/calypso-router', () => {
 	const page = Object.assign( vi.fn(), { redirect: vi.fn() } );
@@ -39,5 +39,28 @@ describe( 'setupRedirectRoutes', () => {
 
 		expect( page.redirect ).toHaveBeenCalledWith( '/reader/feeds/123' );
 		expect( next ).not.toHaveBeenCalled();
+	} );
+} );
+
+describe( 'getLaunchpadUrl', () => {
+	it( 'builds the launchpad URL for a site and flow', () => {
+		expect( getLaunchpadUrl( 'example.wordpress.com', 'free' ) ).toBe(
+			'/setup/free/launchpad?siteSlug=example.wordpress.com'
+		);
+	} );
+
+	it( 'appends extra query args and omits empty ones', () => {
+		expect(
+			getLaunchpadUrl( 'example.wordpress.com', 'build', {
+				showLaunchpad: true,
+				verified: undefined,
+			} )
+		).toBe( '/setup/build/launchpad?siteSlug=example.wordpress.com&showLaunchpad=true' );
+	} );
+
+	it( 'omits a missing site slug', () => {
+		expect( getLaunchpadUrl( null, 'newsletter', { siteId: 123 } ) ).toBe(
+			'/setup/newsletter/launchpad?siteId=123'
+		);
 	} );
 } );

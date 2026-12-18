@@ -1,6 +1,7 @@
 import { updateLaunchpadSettings } from '@automattic/launchpad';
 import { addQueryArgs } from '@wordpress/url';
 import { getSessionId } from 'calypso/landing/stepper/utils/use-session-id';
+import { getLaunchpadUrl } from 'calypso/utils';
 import type { Navigate } from '../../types';
 
 export const LAUNCHPAD_EXPERIMENT_NAME = 'calypso_onboarding_launchpad_removal_test_2024_08';
@@ -42,8 +43,7 @@ export const useLaunchpadDecider = ( { exitFlow, navigate }: Props ) => {
 				return `/home/${ siteSlug || siteId }`;
 			}
 
-			return addQueryArgs( `/setup/${ flow }/launchpad`, {
-				siteSlug: siteSlug || undefined,
+			return getLaunchpadUrl( siteSlug, flow, {
 				siteId: siteId || undefined,
 				sessionId: sessionId || undefined,
 			} );

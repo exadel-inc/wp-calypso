@@ -9,6 +9,7 @@ import moment from 'moment';
 import { useCallback, useEffect, useState } from 'react';
 import ThankYouProduct from 'calypso/components/thank-you-v2/product';
 import { SITE_STORE } from 'calypso/landing/stepper/stores';
+import { getLaunchpadUrl } from 'calypso/utils';
 import type { ReceiptPurchase } from 'calypso/my-sites/checkout/checkout-thank-you/receipt';
 
 export type ThankYouPlanProductProps = {
@@ -68,7 +69,7 @@ export default function ThankYouPlanProduct( {
 
 	const letsWorkHref =
 		redirectTo === 'launchpad' && hasRemainingTasks
-			? `/setup/build/launchpad?siteSlug=${ siteSlug }&showLaunchpad=true`
+			? getLaunchpadUrl( siteSlug, 'build', { showLaunchpad: true } )
 			: `/home/${ siteSlug }`;
 
 	const letsWorkButtonOnClick = useCallback(

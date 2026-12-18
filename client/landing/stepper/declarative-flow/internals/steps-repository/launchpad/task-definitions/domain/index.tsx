@@ -1,6 +1,7 @@
 import { Task } from '@automattic/launchpad';
 import { translate } from 'i18n-calypso';
 import { getDomainAndPlanUpsellUrl } from 'calypso/lib/domains';
+import { getLaunchpadUrl } from 'calypso/utils';
 import { isDomainUpsellCompleted } from '../../task-helper';
 import { TaskAction } from '../../types';
 
@@ -31,7 +32,7 @@ export const getDomainUpSellTask: TaskAction = ( task, flow, context ): Task => 
 			? checklistStatuses?.domain_upsell_deferred === true
 			: domainUpsellCompleted;
 
-		const backUrl = `/setup/${ flow }/launchpad?siteSlug=${ siteSlug }`;
+		const backUrl = getLaunchpadUrl( siteSlug, flow );
 
 		const purchaseDomainUrl = getDomainAndPlanUpsellUrl( {
 			siteSlug,

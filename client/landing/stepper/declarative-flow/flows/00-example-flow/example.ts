@@ -13,6 +13,7 @@ import {
 	persistSignupDestination,
 	setSignupCompleteFlowName,
 } from 'calypso/signup/storageUtils';
+import { getLaunchpadUrl } from 'calypso/utils';
 import { useCreateSite } from '../../../hooks/use-create-site-hook';
 import { useExitFlow } from '../../../hooks/use-exit-flow';
 import { useSiteSlug } from '../../../hooks/use-site-slug';
@@ -116,7 +117,7 @@ const exampleFlow: FlowV2< typeof initialize > = {
 				case 'processing': {
 					const site = get( 'site' );
 					if ( site && providedDependencies?.processingResult === ProcessingResult.SUCCESS ) {
-						const launchpadUrl = `/setup/${ flowName }/launchpad?siteSlug=${ site.siteSlug }`;
+						const launchpadUrl = getLaunchpadUrl( site.siteSlug, flowName );
 
 						const { siteId, siteSlug } = site;
 						initializeLaunchpadState( {
