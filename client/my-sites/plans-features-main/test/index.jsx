@@ -18,6 +18,7 @@ import {
 	PLAN_PERSONAL,
 	PLAN_PERSONAL_2_YEARS,
 	PLAN_ENTERPRISE_GRID_WPCOM,
+	PLAN_P2_FREE,
 } from '@automattic/calypso-products';
 import { browserLocation } from '@automattic/calypso-url';
 import { Plans } from '@automattic/data-stores';
@@ -218,6 +219,67 @@ describe( 'PlansFeaturesMain', () => {
 			renderWithProvider( <PlansFeaturesMain { ...props } intent="plans-newsletter" /> );
 			expect( screen.getByTestId( 'visible-plans' ) ).toHaveTextContent(
 				JSON.stringify( [ PLAN_FREE, PLAN_PERSONAL, PLAN_PREMIUM ] )
+			);
+		} );
+
+		test.each( [
+			[ 'plans-guided-segment-blogger', [ PLAN_FREE, PLAN_PERSONAL, PLAN_PREMIUM, PLAN_BUSINESS ] ],
+			[
+				'plans-guided-segment-nonprofit',
+				[ PLAN_FREE, PLAN_PERSONAL, PLAN_PREMIUM, PLAN_BUSINESS ],
+			],
+			[
+				'plans-guided-segment-consumer-or-business',
+				[ PLAN_PERSONAL, PLAN_PREMIUM, PLAN_BUSINESS ],
+			],
+			[
+				'plans-guided-segment-merchant',
+				[ PLAN_BUSINESS, PLAN_ECOMMERCE, PLAN_ENTERPRISE_GRID_WPCOM ],
+			],
+			[
+				'plans-guided-segment-developer-or-agency',
+				[ PLAN_BUSINESS, PLAN_ECOMMERCE, PLAN_ENTERPRISE_GRID_WPCOM ],
+			],
+			[ 'plans-blog-onboarding', [ PLAN_FREE, PLAN_PERSONAL, PLAN_PREMIUM, PLAN_BUSINESS ] ],
+			[ 'plans-new-hosted-site', [ PLAN_PERSONAL, PLAN_PREMIUM, PLAN_BUSINESS, PLAN_ECOMMERCE ] ],
+			[
+				'plans-ai-assembler-paid-only',
+				[ PLAN_PERSONAL, PLAN_PREMIUM, PLAN_BUSINESS, PLAN_ECOMMERCE ],
+			],
+			[ 'plans-new-hosted-site-business-only', [ PLAN_BUSINESS ] ],
+			[ 'plans-ai-assembler-free-trial', [ PLAN_PERSONAL, PLAN_PREMIUM, PLAN_BUSINESS ] ],
+			[ 'plans-import', [ PLAN_FREE, PLAN_PERSONAL, PLAN_PREMIUM, PLAN_BUSINESS ] ],
+			[ 'plans-plugins', [ PLAN_BUSINESS, PLAN_ECOMMERCE ] ],
+			[ 'plans-jetpack-app', [ PLAN_PERSONAL, PLAN_PREMIUM, PLAN_BUSINESS, PLAN_ECOMMERCE ] ],
+			[
+				'plans-jetpack-app-site-creation',
+				[ PLAN_FREE, PLAN_PERSONAL, PLAN_PREMIUM, PLAN_BUSINESS, PLAN_ECOMMERCE ],
+			],
+			[ 'plans-p2', [ PLAN_P2_FREE ] ],
+			[ 'plans-business-trial', [ PLAN_BUSINESS, PLAN_ECOMMERCE ] ],
+			[ 'plans-student', [ PLAN_BUSINESS, PLAN_ECOMMERCE ] ],
+			[ 'plans-videopress', [ PLAN_PREMIUM, PLAN_BUSINESS ] ],
+			[ 'plans-affiliate', [ PLAN_BUSINESS, PLAN_ECOMMERCE ] ],
+			[
+				'plans-site-selected-legacy',
+				[ PLAN_FREE, PLAN_PERSONAL, PLAN_PREMIUM, PLAN_BUSINESS, PLAN_ECOMMERCE ],
+			],
+			[
+				'plans-playground',
+				[ PLAN_FREE, PLAN_PERSONAL, PLAN_PREMIUM, PLAN_BUSINESS, PLAN_ECOMMERCE ],
+			],
+			[ 'plans-playground-premium', [ PLAN_PREMIUM, PLAN_BUSINESS, PLAN_ECOMMERCE ] ],
+			[ 'plans-wordpress-hosting', [ PLAN_BUSINESS, PLAN_ECOMMERCE, PLAN_ENTERPRISE_GRID_WPCOM ] ],
+			[ 'plans-website-builder', [ PLAN_FREE, PLAN_PERSONAL, PLAN_PREMIUM, PLAN_BUSINESS ] ],
+			[
+				'plans-woo-hosting-solutions',
+				[ PLAN_PERSONAL, PLAN_PREMIUM, PLAN_BUSINESS, PLAN_ECOMMERCE ],
+			],
+			[ 'plans-migration', [ PLAN_PERSONAL, PLAN_PREMIUM, PLAN_BUSINESS, PLAN_ECOMMERCE ] ],
+		] )( 'Should render <PlanFeatures /> with the %s intent plans', ( intent, expectedPlans ) => {
+			renderWithProvider( <PlansFeaturesMain { ...props } intent={ intent } /> );
+			expect( screen.getByTestId( 'visible-plans' ) ).toHaveTextContent(
+				JSON.stringify( expectedPlans )
 			);
 		} );
 
