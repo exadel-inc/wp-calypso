@@ -1,8 +1,11 @@
 //* This hook is used to track the step route in the declarative flow.
 
 import { isAnyHostingFlow } from '@automattic/onboarding';
-import { useEffect, useRef } from '@wordpress/element';
-import { STEPPER_TRACKS_EVENT_SIGNUP_STEP_START } from 'calypso/landing/stepper/constants';
+import { useEffect, useLayoutEffect, useRef } from '@wordpress/element';
+import {
+	STEPPER_TRACKS_EVENT_SIGNUP_STEP_START,
+	STEPPER_TRACKS_EVENT_STEP_NAV_SUBMIT,
+} from 'calypso/landing/stepper/constants';
 import { getStepOldSlug } from 'calypso/landing/stepper/declarative-flow/helpers/get-step-old-slug';
 import recordStepComplete, {
 	type RecordStepCompleteProps,
@@ -14,6 +17,7 @@ import { useSiteData } from 'calypso/landing/stepper/hooks/use-site-data';
 import kebabCase from 'calypso/landing/stepper/utils/kebabCase';
 import useSnakeCasedKeys from 'calypso/landing/stepper/utils/use-snake-cased-keys';
 import { recordPageView } from 'calypso/lib/analytics/page-view';
+import { tracksEvents } from 'calypso/lib/analytics/tracks';
 import {
 	getSignupCompleteFlowName,
 	getSignupCompleteStepNameAndClear,
@@ -72,7 +76,43 @@ export const useStepRouteTracking = ( { flow, stepSlug, skipStepRender }: Props 
 		// IMPORTANT: Do not add dependencies to this effect, as it should only record when the component unmounts.
 	}, [] );
 
+	/**
+	 * A step that submits into a full-page redirect (e.g. `processing` sending the user to checkout)
+	 * never unmounts, so the cleanup above can't record step-complete. Record it on `pagehide` instead,
+	 * but only after the step submitted, so closing the tab mid-step isn't counted as completing it.
+	 */
 	useEffect( () => {
+		let hasSubmitted = false;
+		const onRecordEvent = ( eventName: string, eventProps: Record< string, unknown > ) => {
+			if (
+				eventName === STEPPER_TRACKS_EVENT_STEP_NAV_SUBMIT &&
+				eventProps.flow === flowName &&
+				eventProps.step === stepSlug
+			) {
+				hasSubmitted = true;
+			}
+		};
+		const onPageHide = ( event: PageTransitionEvent ) => {
+			if ( event.persisted || ! hasSubmitted || ! stepCompleteEventPropsRef.current ) {
+				return;
+			}
+			const { optionalProps, ...props } = stepCompleteEventPropsRef.current;
+			// Tracks sends it with a keepalive fetch, which outlives the page, instead of an image.
+			recordStepComplete( { ...props, optionalProps: { ...optionalProps, use_beacon: true } } );
+			stepCompleteEventPropsRef.current = null;
+		};
+
+		tracksEvents.on( 'record-event', onRecordEvent );
+		window.addEventListener( 'pagehide', onPageHide );
+		return () => {
+			tracksEvents.off( 'record-event', onRecordEvent );
+			window.removeEventListener( 'pagehide', onPageHide );
+		};
+	}, [ flowName, stepSlug ] );
+
+	// A layout effect, so step-start is recorded before the step's own effects run: steps like
+	// `create-site` submit on mount, and a child's passive effects run before this component's.
+	useLayoutEffect( () => {
 		// We wait for the site to be fetched before tracking the step route.
 		// And if `isLoading` is true, it means the flow is still loading custom properties.
 		if ( ! hasRequestedSelectedSite || isLoading ) {
