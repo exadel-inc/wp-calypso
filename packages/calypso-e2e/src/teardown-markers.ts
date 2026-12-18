@@ -1,8 +1,12 @@
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
+import { createLogger } from './logger';
 import { RestAPIClient } from './rest-api-client';
 import type { AccountClosureResponse, AccountDetails } from './types';
+
+const logger = createLogger( 'teardown' );
+const atomicLogger = createLogger( 'atomic-teardown' );
 
 const MAX_ERROR_LENGTH = 300;
 
@@ -355,8 +359,8 @@ async function deferClose(
 		return;
 	}
 
-	console.log(
-		`[atomic-teardown] user ${ accountDetails.userID } is blocked by an Atomic site; deferring close to the end of the run.`
+	atomicLogger.info(
+		`user ${ accountDetails.userID } is blocked by an Atomic site; deferring close to the end of the run.`
 	);
 }
 
@@ -386,7 +390,7 @@ export async function reapPendingCloses( pendingDir: string, leakDir: string ): 
 		return;
 	}
 
-	console.log( `[atomic-teardown] reaping ${ pending.length } deferred account close(s).` );
+	atomicLogger.info( `reaping ${ pending.length } deferred account close(s).` );
 
 	const reaps = pending.map( async ( record ) => {
 		const client = new RestAPIClient(
@@ -480,7 +484,7 @@ export async function closeAccountAndRecordLeak(
 		return true;
 	}
 
-	console.log( `Closing account ${ accountDetails.userID }.` );
+	logger.info( `Closing account ${ accountDetails.userID }.` );
 
 	// Track the wait so the terminal `[atomic-teardown]` breadcrumb reports how
 	// long the Atomic deprovision took, surfacing drift if that timing changes.
@@ -500,15 +504,13 @@ export async function closeAccountAndRecordLeak(
 
 			if ( response.success === true ) {
 				if ( sawAtomicSite ) {
-					console.log(
-						`[atomic-teardown] user ${
-							accountDetails.userID
-						} closed after ${ attempts } attempt(s) over ${
+					atomicLogger.info(
+						`user ${ accountDetails.userID } closed after ${ attempts } attempt(s) over ${
 							Date.now() - startedAt
 						}ms of Atomic deprovision wait.`
 					);
 				}
-				console.log( `Successfully deleted user ID ${ accountDetails.userID }` );
+				logger.info( `Successfully deleted user ID ${ accountDetails.userID }` );
 				clearAccountLeak( leakDir, accountDetails.userID );
 				return true;
 			}

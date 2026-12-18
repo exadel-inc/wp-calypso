@@ -1,11 +1,11 @@
 import fs from 'fs/promises';
 import path from 'path';
-import chalk from 'chalk';
 import { BrowserContext, Cookie, Page, errors } from 'playwright';
 import { TestAccountName } from '..';
 import { getAccountSiteURL, getCalypsoURL } from '../data-helper';
 import { EmailClient } from '../email-client';
 import envVariables from '../env-variables';
+import { createLogger } from '../logger';
 import { RestAPIClient } from '../rest-api-client';
 import { SecretsManager } from '../secrets';
 import { TOTPClient } from '../totp-client';
@@ -28,6 +28,7 @@ const LANDING_REDIRECT_TIMEOUT = 20 * 1000;
 export class TestAccount {
 	readonly accountName: TestAccountName;
 	readonly credentials: TestAccountCredentials;
+	private readonly logger: ReturnType< typeof createLogger >;
 	private _restAPIClient: RestAPIClient | null = null;
 
 	/**
@@ -48,6 +49,7 @@ export class TestAccount {
 	constructor( accountName: TestAccountName ) {
 		this.accountName = accountName;
 		this.credentials = SecretsManager.secrets.testAccounts[ accountName ];
+		this.logger = createLogger( `TestAccount:${ accountName }` );
 	}
 
 	/**
@@ -68,7 +70,7 @@ export class TestAccount {
 		const saved = await this.readFreshAuthCookies();
 
 		if ( saved ) {
-			this.log( 'Found fresh cookies, skipping log in' );
+			this.logger.debug( 'Found fresh cookies, skipping log in' );
 			await browserContext.addCookies( saved );
 			await page.goto( getCalypsoURL( '/home' ) );
 		}
@@ -81,7 +83,7 @@ export class TestAccount {
 
 		if ( ! saved || rejected ) {
 			if ( rejected ) {
-				this.log( 'Saved cookies were rejected' );
+				this.logger.debug( 'Saved cookies were rejected' );
 				await browserContext.clearCookies();
 			}
 			await this.ensureFreshAuthCookies( page, rejected );
@@ -110,7 +112,7 @@ export class TestAccount {
 				const isRejected = !! cookies && JSON.stringify( cookies ) === JSON.stringify( rejected );
 
 				if ( cookies && ! isRejected && adoptions < MAX_ADOPTIONS ) {
-					console.log( `Login lock: ${ this.accountName } adopted cookies from another worker.` );
+					this.logger.info( 'Login lock: adopted cookies from another worker.' );
 					await page.context().addCookies( cookies );
 					return cookies;
 				}
@@ -121,7 +123,7 @@ export class TestAccount {
 					await this.discardAuthCookies();
 				}
 
-				console.log( `Login lock: logging in as ${ this.accountName }.` );
+				this.logger.info( 'Login lock: logging in.' );
 				await this.logInViaLoginPage( page );
 				await this.confirmLoggedIn( page );
 				await this.saveAuthCookies( page.context() );
@@ -180,7 +182,7 @@ export class TestAccount {
 			if ( ! ( error instanceof errors.TimeoutError ) ) {
 				throw error;
 			}
-			this.log( 'Stayed on /home' );
+			this.logger.debug( 'Stayed on /home' );
 		}
 	}
 
@@ -344,7 +346,7 @@ export class TestAccount {
 		// gets a fresh birthtime, which the freshness check relies on.
 		const tempPath = `${ cookiesPath }.${ process.pid }.tmp`;
 
-		this.log( `Saving auth cookies to ${ cookiesPath }` );
+		this.logger.debug( `Saving auth cookies to ${ cookiesPath }` );
 		await browserContext.storageState( { path: tempPath } );
 		await fs.rename( tempPath, cookiesPath );
 	}
@@ -383,19 +385,5 @@ export class TestAccount {
 	 */
 	private getAuthCookiesPath(): string {
 		return path.join( envVariables.COOKIES_PATH, `${ this.accountName }.json` );
-	}
-
-	/**
-	 * Custom logger for the current account. Won't print unless the DEBUG env var
-	 * is defined. Prefixes each message with the account name for easier
-	 * reference. Formatted similarly to the pw:api logs.
-	 */
-	private log( message: string ) {
-		const { DEBUG } = process.env;
-		if ( DEBUG && DEBUG !== 'false' ) {
-			console.log(
-				`${ chalk.bold( chalk.magenta( `TestAccount:${ this.accountName }` ) ) } => ${ message }`
-			);
-		}
 	}
 }

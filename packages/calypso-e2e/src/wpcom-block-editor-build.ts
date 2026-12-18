@@ -1,6 +1,9 @@
 import fs from 'fs';
 import path from 'path';
+import { createLogger } from './logger';
 import type { BrowserContext, Route } from 'playwright';
+
+const logger = createLogger( 'wpcom-block-editor' );
 
 // One object for the life of the module: `unroute` finds a pattern by identity.
 const WPCOM_BLOCK_EDITOR_URL = /^https:\/\/widgets\.wp\.com\/wpcom-block-editor\//;
@@ -52,14 +55,12 @@ export async function serveWpcomBlockEditorBuild(
 		const url = route.request().url();
 		const file = resolveWpcomBlockEditorFile( distDir, url );
 		if ( ! file ) {
-			console.log(
-				`[wpcom-block-editor] Not in the local build, loading from production: ${ url }`
-			);
+			logger.info( `Not in the local build, loading from production: ${ url }` );
 			return route.fallback();
 		}
 
 		const name = path.relative( distDir, file );
-		console.log( `[wpcom-block-editor] Served from the local build: ${ url } => ${ name }` );
+		logger.info( `Served from the local build: ${ url } => ${ name }` );
 		fs.mkdirSync( recordDir, { recursive: true } );
 		fs.appendFileSync( path.join( recordDir, `served-${ process.pid }.log` ), `${ name }\n` );
 		// The content type comes from the file extension.

@@ -14,6 +14,7 @@ export {
 export * from './lib';
 export * from './secrets';
 export * from './email-client';
+export * from './logger';
 export * from './totp-client';
 export * from './rest-api-client';
 export * from './teardown-markers';

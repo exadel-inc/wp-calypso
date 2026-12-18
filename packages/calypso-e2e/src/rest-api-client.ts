@@ -1,5 +1,6 @@
 import fs from 'fs';
 import { handleActiveThrottles, recordThrottle } from './lib/throttle-flags';
+import { createLogger } from './logger';
 import { SecretsManager } from './secrets';
 import {
 	BearerTokenErrorResponse,
@@ -69,6 +70,8 @@ type RequestParams = Pick< RequestInit, 'method' | 'headers' | 'body' >;
 /* Constants */
 
 export const BEARER_TOKEN_URL = 'https://wordpress.com/wp-login.php?action=login-endpoint';
+const logger = createLogger( 'RestAPIClient' );
+
 const REST_API_BASE_URL = 'https://public-api.wordpress.com';
 
 /**
@@ -368,7 +371,7 @@ export class RestAPIClient {
 			return null;
 		}
 
-		console.log( `Deleting site ${ targetSite.domain }.` );
+		logger.info( `Deleting site ${ targetSite.domain }.` );
 
 		const params: RequestParams = {
 			method: 'post',
@@ -390,7 +393,7 @@ export class RestAPIClient {
 			);
 		}
 
-		console.log( `Successfully deleted site ID ${ targetSite.domain }` );
+		logger.info( `Successfully deleted site ID ${ targetSite.domain }` );
 		return response;
 	}
 
@@ -767,7 +770,7 @@ export class RestAPIClient {
 			return null;
 		}
 
-		console.log( `Cancelling Business plan purchase ${ plan.ID } to deprovision Atomic site.` );
+		logger.info( `Cancelling Business plan purchase ${ plan.ID } to deprovision Atomic site.` );
 
 		return await this.cancelPurchase( plan.ID, {
 			product_id: plan.product_id,
