@@ -9,6 +9,7 @@ import type { ChangeEvent, ReactNode } from 'react';
 
 const mockDispatch = vi.fn();
 let mockHasVideoPress = true;
+let mockIsLoading = false;
 
 vi.mock( 'calypso/state', () => ( {
 	useDispatch: () => mockDispatch,
@@ -20,6 +21,10 @@ vi.mock( 'react-redux', () => ( {
 
 vi.mock( 'calypso/state/selectors/site-has-feature', () => ( {
 	default: vi.fn( () => mockHasVideoPress ),
+} ) );
+
+vi.mock( 'calypso/state/stats/module-toggles/selectors', () => ( {
+	isLoading: vi.fn( () => mockIsLoading ),
 } ) );
 
 vi.mock( 'calypso/state/stats/module-toggles/actions', () => ( {
@@ -45,14 +50,22 @@ vi.mock( '@automattic/components', () => ( {
 vi.mock( '@wordpress/components', () => ( {
 	FormToggle: ( {
 		checked,
+		disabled,
 		onChange,
 		className,
 	}: {
 		checked: boolean;
+		disabled?: boolean;
 		onChange: ( event: ChangeEvent< HTMLInputElement > ) => void;
 		className?: string;
 	} ) => (
-		<input type="checkbox" className={ className } checked={ checked } onChange={ onChange } />
+		<input
+			type="checkbox"
+			className={ className }
+			checked={ checked }
+			disabled={ disabled }
+			onChange={ onChange }
+		/>
 	),
 } ) );
 
@@ -85,6 +98,30 @@ describe( 'PageModuleToggler', () => {
 	beforeEach( () => {
 		vi.clearAllMocks();
 		mockHasVideoPress = true;
+		mockIsLoading = false;
+	} );
+
+	it( 'disables module toggles while module status is loading', async () => {
+		const user = userEvent.setup();
+		mockIsLoading = true;
+
+		renderToggler( {} );
+
+		await user.click( screen.getByRole( 'button', { name: 'Settings' } ) );
+
+		expect( getToggle( 'Authors' ) ).toBeDisabled();
+		expect( getToggle( 'Search terms' ) ).toBeDisabled();
+		expect( getToggle( 'Videos' ) ).toBeDisabled();
+	} );
+
+	it( 'enables module toggles once module status has loaded', async () => {
+		const user = userEvent.setup();
+
+		renderToggler( {} );
+
+		await user.click( screen.getByRole( 'button', { name: 'Settings' } ) );
+
+		expect( getToggle( 'Authors' ) ).toBeEnabled();
 	} );
 
 	it( 'reflects module toggle props when they load after the initial render', async () => {
